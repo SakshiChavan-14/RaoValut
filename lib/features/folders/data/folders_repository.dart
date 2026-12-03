@@ -5,6 +5,7 @@ import '../../../core/database/daos/folders_dao.dart';
 import '../../../core/database/daos/records_dao.dart';
 import '../../../core/errors/repository_exceptions.dart';
 import '../domain/folder_node.dart';
+import 'built_in_folder_catalogue.dart';
 
 class FoldersRepository {
   FoldersRepository(this._database)
@@ -15,8 +16,16 @@ class FoldersRepository {
   final FoldersDao _foldersDao;
   final RecordsDao _recordsDao;
 
-  Future<List<Folder>> listFolders({String? parentId, bool rootsOnly = false}) {
-    return _foldersDao.getFolders(parentId: parentId, rootsOnly: rootsOnly);
+  Future<List<Folder>> listFolders({
+    String? parentId,
+    bool rootsOnly = false,
+  }) async {
+    final folders = await _foldersDao.getFolders(
+      parentId: parentId,
+      rootsOnly: rootsOnly,
+    );
+    folders.sort(BuiltInFolderCatalogue.compare);
+    return folders;
   }
 
   Future<List<Folder>> getChildFolders(String parentId) async {
@@ -26,6 +35,7 @@ class FoldersRepository {
 
   Future<List<FolderNode>> getFolderTree() async {
     final folders = await _foldersDao.getFolders();
+    folders.sort(BuiltInFolderCatalogue.compare);
     final indexed = {for (final folder in folders) folder.id: folder};
     final childrenByParent = <String?, List<Folder>>{};
     for (final folder in folders) {
