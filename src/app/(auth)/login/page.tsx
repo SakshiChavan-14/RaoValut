@@ -12,6 +12,7 @@ import { loginSchema } from "@/lib/validation/vault";
 export default function LoginPage() {
   const router = useRouter();
   const { pushToast } = useToast();
+  const passwordInputId = React.useId();
 
   const [email, setEmail] = React.useState("");
   const [password, setPassword] = React.useState("");
@@ -100,31 +101,47 @@ export default function LoginPage() {
                 required
               />
 
-              <Input
-                label="Account Password"
-                type={showPassword ? "text" : "password"}
-                autoComplete="current-password"
-                placeholder="Enter your account password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                leadingIcon={<Lock className="h-4 w-4" />}
-                trailingAction={
-                  <button
-                    type="button"
-                    onClick={() => setShowPassword((prev) => !prev)}
-                    aria-label={showPassword ? "Hide password" : "Show password"}
-                    className="p-1.5 text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer"
+              <div className="space-y-1.5">
+                <div className="flex items-center justify-between gap-2">
+                  <label
+                    htmlFor={passwordInputId}
+                    className="block text-sm font-medium text-[var(--text-primary)]"
                   >
-                    {showPassword ? (
-                      <EyeOff className="h-4 w-4" />
-                    ) : (
-                      <Eye className="h-4 w-4" />
-                    )}
-                  </button>
-                }
-                error={error ?? undefined}
-                required
-              />
+                    Account Password
+                  </label>
+                  <Link
+                    href="/forgot-password"
+                    className="text-xs font-semibold text-[var(--accent-secondary)] hover:text-[var(--accent-primary)] hover:underline"
+                  >
+                    Forgot password?
+                  </Link>
+                </div>
+                <Input
+                  id={passwordInputId}
+                  type={showPassword ? "text" : "password"}
+                  autoComplete="current-password"
+                  placeholder="Enter your account password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  leadingIcon={<Lock className="h-4 w-4" />}
+                  trailingAction={
+                    <button
+                      type="button"
+                      onClick={() => setShowPassword((prev) => !prev)}
+                      aria-label={showPassword ? "Hide password" : "Show password"}
+                      className="p-1.5 text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer"
+                    >
+                      {showPassword ? (
+                        <EyeOff className="h-4 w-4" />
+                      ) : (
+                        <Eye className="h-4 w-4" />
+                      )}
+                    </button>
+                  }
+                  error={error ?? undefined}
+                  required
+                />
+              </div>
 
               <Button type="submit" fullWidth isLoading={loading}>
                 Sign In
