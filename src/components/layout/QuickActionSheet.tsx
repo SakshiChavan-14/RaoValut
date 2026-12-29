@@ -105,12 +105,12 @@ export function QuickActionSheet({
     }
   }, [open, initialMode, defaultSection, activeFolderId]);
 
-  const handleClose = () => {
+  const handleClose = React.useCallback(() => {
     if (submitting) return;
     setSelectedFile(null);
     setUploadTitle("");
     onClose();
-  };
+  }, [submitting, onClose]);
 
   const isPreSeedBlocked = rawFolderCount === 0;
 
