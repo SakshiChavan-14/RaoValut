@@ -234,7 +234,11 @@ export function VaultBrowser({
     void openRecordViewer(target);
   }, [initialRecordId, vaultStatus, records, openRecordViewer]);
 
-  const closeRecordViewer = () => {
+  const closeQuickSheet = React.useCallback(() => {
+    setSheetOpen(false);
+  }, []);
+
+  const closeRecordViewer = React.useCallback(() => {
     if (deletingRecord) return;
     if (blobPreviewUrlRef.current) {
       URL.revokeObjectURL(blobPreviewUrlRef.current);
@@ -247,7 +251,7 @@ export function VaultBrowser({
     setCopiedPreviewText(false);
     setViewerError(null);
     setConfirmingDelete(false);
-  };
+  }, [deletingRecord]);
 
   const handleCopyPreviewText = async () => {
     const htmlSource =
@@ -725,7 +729,7 @@ export function VaultBrowser({
 
       <QuickActionSheet
         open={sheetOpen}
-        onClose={() => setSheetOpen(false)}
+        onClose={closeQuickSheet}
         initialMode={sheetMode}
         activeFolderId={activeFolderId}
         defaultSection={activeFolder?.section ?? "I"}

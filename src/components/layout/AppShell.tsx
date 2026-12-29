@@ -58,10 +58,14 @@ export function AppShell({
   const [sheetOpen, setSheetOpen] = React.useState(false);
   const [sheetMode, setSheetMode] = React.useState<QuickActionMode>("menu");
 
-  const openActions = (mode: QuickActionMode = "menu") => {
+  const openActions = React.useCallback((mode: QuickActionMode = "menu") => {
     setSheetMode(mode);
     setSheetOpen(true);
-  };
+  }, []);
+
+  const closeSheet = React.useCallback(() => {
+    setSheetOpen(false);
+  }, []);
 
   return (
     <div className="min-h-dvh bg-[var(--bg-canvas)] text-[var(--text-primary)] flex">
@@ -207,7 +211,7 @@ export function AppShell({
 
       <QuickActionSheet
         open={sheetOpen}
-        onClose={() => setSheetOpen(false)}
+        onClose={closeSheet}
         initialMode={sheetMode}
         activeFolderId={activeFolderId}
         defaultSection={defaultSection}
