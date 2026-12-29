@@ -1,0 +1,1593 @@
+{
+    "version": "1.0.0",
+    "title": "Standing Order 11 — State Intelligence Filing Hierarchy",
+    "sections": [
+        {
+            "id": "sec-I",
+            "section": "I",
+            "code": "I",
+            "name": "Social Affairs",
+            "children": [
+                {
+                    "id": "sec-I-1",
+                    "code": "1",
+                    "name": "Communal Organisations",
+                    "children": [
+                        {
+                            "id": "sec-I-1-A",
+                            "code": "A",
+                            "name": "Hindu Organisations",
+                            "children": [
+                                {
+                                    "code": "1",
+                                    "name": "Rashtriya Swayam Sevaka Sangha (R.S.S.)",
+                                    "acronym": "RSS"
+                                },
+                                {
+                                    "code": "2",
+                                    "name": "Vishwa Hindu Parishath (V.H.P)",
+                                    "acronym": "VHP"
+                                },
+                                {
+                                    "code": "3",
+                                    "name": "Bajaranga Dal (B.J.D)",
+                                    "acronym": "BJD"
+                                },
+                                {
+                                    "code": "4",
+                                    "name": "Hindu Jagarana Vedike (H.J.V.)",
+                                    "acronym": "HJV"
+                                },
+                                {
+                                    "code": "5",
+                                    "name": "Sri Rama Sene"
+                                },
+                                {
+                                    "code": "6",
+                                    "name": "All India Hindu Maha Sabha"
+                                },
+                                {
+                                    "code": "7",
+                                    "name": "All India Veera Shaiva Maha Sabha"
+                                },
+                                {
+                                    "code": "8",
+                                    "name": "Bhavasara Kshatriya Yuvajana Maha sabha"
+                                },
+                                {
+                                    "code": "9",
+                                    "name": "Karnataka Rajya Pradesh Kurubara Sangha"
+                                },
+                                {
+                                    "code": "10",
+                                    "name": "Karnataka Devanga Sangha"
+                                },
+                                {
+                                    "code": "11",
+                                    "name": "Karnataka Vokkaligara Sangha"
+                                },
+                                {
+                                    "code": "12",
+                                    "name": "Karnataka State Madiwala Sangha"
+                                },
+                                {
+                                    "code": "13",
+                                    "name": "Karnataka Kuruba Sangha"
+                                },
+                                {
+                                    "code": "14",
+                                    "name": "Rashtra Rakshana Pade."
+                                },
+                                {
+                                    "code": "15",
+                                    "name": "Gorakshana Vedike"
+                                },
+                                {
+                                    "code": "16",
+                                    "name": "Hindu Yuvasena"
+                                },
+                                {
+                                    "code": "17",
+                                    "name": "Sanathana Samstha"
+                                },
+                                {
+                                    "code": "18",
+                                    "name": "Rastriya Hindu Sene"
+                                },
+                                {
+                                    "code": "19",
+                                    "name": "Basava Dharma Peeta"
+                                },
+                                {
+                                    "code": "20",
+                                    "name": "Brahmana Maha Shabha"
+                                },
+                                {
+                                    "code": "21",
+                                    "name": "Yadava Sangha"
+                                },
+                                {
+                                    "code": "22",
+                                    "name": "Vishwakarma Maha Shabha"
+                                },
+                                {
+                                    "code": "23",
+                                    "name": "Vaishnava Samaja"
+                                },
+                                {
+                                    "code": "24",
+                                    "name": "Ganga Matasta Samaja"
+                                },
+                                {
+                                    "code": "25",
+                                    "name": "Arya Edigara Sangha"
+                                },
+                                {
+                                    "code": "26",
+                                    "name": "Arya Vyshaya MahaShabha"
+                                },
+                                {
+                                    "code": "27",
+                                    "name": "Kumbara Sangha"
+                                },
+                                {
+                                    "code": "28",
+                                    "name": "Backward Caste United Forum"
+                                },
+                                {
+                                    "code": "29",
+                                    "name": "Hindu Dharma Jana jagruthi Samithi"
+                                },
+                                {
+                                    "code": "30",
+                                    "name": "Karntaka Pradesh Balijiga Sangha"
+                                },
+                                {
+                                    "code": "31",
+                                    "name": "Karnataka Janapara Vedike"
+                                },
+                                {
+                                    "code": "32",
+                                    "name": "Kadugolla Kshemabiruddi Sangha"
+                                }
+                            ]
+                        },
+                        {
+                            "id": "sec-I-1-B",
+                            "code": "B",
+                            "name": "Muslim Organisations",
+                            "children": [
+                                {
+                                    "code": "1",
+                                    "name": "Popular Front Of India",
+                                    "acronym": "PFI"
+                                },
+                                {
+                                    "code": "2",
+                                    "name": "Social Democratic Party Of India",
+                                    "acronym": "SDPI"
+                                },
+                                {
+                                    "code": "3",
+                                    "name": "All India Imam Council"
+                                },
+                                {
+                                    "code": "4",
+                                    "name": "All India Mili Council"
+                                },
+                                {
+                                    "code": "5",
+                                    "name": "Indian Union Muslim League",
+                                    "acronym": "IUML"
+                                },
+                                {
+                                    "code": "6",
+                                    "name": "Jamath-E-Ahle Hadees"
+                                },
+                                {
+                                    "code": "7",
+                                    "name": "Jamath-E-Islam E-Hind"
+                                },
+                                {
+                                    "code": "8",
+                                    "name": "Anjuman-E-Islam"
+                                },
+                                {
+                                    "code": "9",
+                                    "name": "Jamath-Ulma-E-Hind"
+                                },
+                                {
+                                    "code": "10",
+                                    "name": "Tablic-e-Jamath"
+                                },
+                                {
+                                    "code": "11",
+                                    "name": "Tippu Sulthan united Front"
+                                },
+                                {
+                                    "code": "12",
+                                    "name": "All India Muslim Development Forum"
+                                },
+                                {
+                                    "code": "13",
+                                    "name": "National Women Front"
+                                },
+                                {
+                                    "code": "14",
+                                    "name": "Namma nada Okkuta"
+                                },
+                                {
+                                    "code": "15",
+                                    "name": "Muslim Okkuta"
+                                },
+                                {
+                                    "code": "16",
+                                    "name": "Karnataka Muslim Development Forum"
+                                },
+                                {
+                                    "code": "17",
+                                    "name": "All India Tanzeen -Ulema E Islam"
+                                },
+                                {
+                                    "code": "18",
+                                    "name": "Babari Mosque Action Committee"
+                                },
+                                {
+                                    "code": "19",
+                                    "name": "Tamir-E- Millat"
+                                },
+                                {
+                                    "code": "20",
+                                    "name": "Tanjimal Muslim Fund Association."
+                                },
+                                {
+                                    "code": "21",
+                                    "name": "Tippu Samyuktha Ranga."
+                                },
+                                {
+                                    "code": "22",
+                                    "name": "Others."
+                                }
+                            ]
+                        },
+                        {
+                            "id": "sec-I-1-C",
+                            "code": "C",
+                            "name": "Christian Organisations",
+                            "children": [
+                                {
+                                    "code": "1",
+                                    "name": "Karnataka Catholic Christian Kannada Sangha"
+                                },
+                                {
+                                    "code": "2",
+                                    "name": "Karnataka Dalitha Christian Sangha"
+                                },
+                                {
+                                    "code": "3",
+                                    "name": "Karnataka Tamil Christian Sangha"
+                                },
+                                {
+                                    "code": "4",
+                                    "name": "Others"
+                                }
+                            ]
+                        },
+                        {
+                            "id": "sec-I-1-D",
+                            "code": "D",
+                            "name": "Dalit Organisations",
+                            "children": [
+                                {
+                                    "code": "1",
+                                    "name": "Karnataka Dalitha Sangharsha Samiti (Pro.Krishnappa Bana)",
+                                    "acronym": "DSS"
+                                },
+                                {
+                                    "code": "2",
+                                    "name": "Karnataka Dalitha Sangharsha Samiti (N.Murthy Bana)",
+                                    "acronym": "DSS"
+                                },
+                                {
+                                    "code": "3",
+                                    "name": "Karnataka Dalitha Sangharsha Samiti (Mavalli Shankar Bana)",
+                                    "acronym": "DSS"
+                                },
+                                {
+                                    "code": "4",
+                                    "name": "Karnataka Dalitha Sangharsha Samiti (D.G Sagara Bana)",
+                                    "acronym": "DSS"
+                                },
+                                {
+                                    "code": "5",
+                                    "name": "Karnataka Dalitha Sangharsha Samiti (Venkatesh Bana)",
+                                    "acronym": "DSS"
+                                },
+                                {
+                                    "code": "6",
+                                    "name": "Karnataka Dalitha Sangharsha Samiti (V.Nagaraju Bana)",
+                                    "acronym": "DSS"
+                                },
+                                {
+                                    "code": "7",
+                                    "name": "Karnataka Dalitha Sangharsha Samiti (C.M.Muniyappa Bana)",
+                                    "acronym": "DSS"
+                                },
+                                {
+                                    "code": "8",
+                                    "name": "Karnataka Dalitha Sangharsha Samiti (Jayanna Bana)",
+                                    "acronym": "DSS"
+                                },
+                                {
+                                    "code": "9",
+                                    "name": "Karnataka Dalitha Sangharsha Samiti (Lakshmi Narayana Nagavara Bana)",
+                                    "acronym": "DSS"
+                                },
+                                {
+                                    "code": "10",
+                                    "name": "Dalitha Rakshana Vedike"
+                                },
+                                {
+                                    "code": "11",
+                                    "name": "Samatha Sainika Dala"
+                                },
+                                {
+                                    "code": "12",
+                                    "name": "Madiga Dandora and Madiga Meesalati Horata Samiti"
+                                },
+                                {
+                                    "code": "13",
+                                    "name": "Akhila Karnataka Lambani Banjara Maha Okkuta"
+                                },
+                                {
+                                    "code": "14",
+                                    "name": "Karnataka Valmiki Nayaka Maha Sangha"
+                                },
+                                {
+                                    "code": "15",
+                                    "name": "Karnataka Bovi Yuva Jagruti Vedike"
+                                },
+                                {
+                                    "code": "16",
+                                    "name": "Akhila Karnataka Koramara Sangha"
+                                },
+                                {
+                                    "code": "17",
+                                    "name": "Karnataka Pradesha Hinulida Vargagala Maha Okkuta"
+                                },
+                                {
+                                    "code": "18",
+                                    "name": "Dalith Panthers Of India"
+                                },
+                                {
+                                    "code": "19",
+                                    "name": "Others"
+                                }
+                            ]
+                        },
+                        {
+                            "id": "sec-I-1-E",
+                            "code": "E",
+                            "name": "Linguistic Organisations",
+                            "children": [
+                                {
+                                    "code": "1",
+                                    "name": "Karnataka Rakshana Vedike (Narayanagowda Bana)",
+                                    "acronym": "KRV"
+                                },
+                                {
+                                    "code": "2",
+                                    "name": "Karnataka Rakshana Vedike (Shivaramegowda Bana)",
+                                    "acronym": "KRV"
+                                },
+                                {
+                                    "code": "3",
+                                    "name": "Karnataka Rakshana Vedike (Praveen Kumar Shetty Bana)",
+                                    "acronym": "KRV"
+                                },
+                                {
+                                    "code": "4",
+                                    "name": "Karnataka Rakshana Vedike (Swabhimani Bana)",
+                                    "acronym": "KRV"
+                                },
+                                {
+                                    "code": "5",
+                                    "name": "Kannada Sene"
+                                },
+                                {
+                                    "code": "6",
+                                    "name": "Kannada Chaluvali Vatal Paksha"
+                                },
+                                {
+                                    "code": "7",
+                                    "name": "Kasturi Karnataka Janapara Vedike"
+                                },
+                                {
+                                    "code": "8",
+                                    "name": "Akila Karnataka Rajkumar Abhimanigala Sangha"
+                                },
+                                {
+                                    "code": "9",
+                                    "name": "Jaya Karnataka"
+                                },
+                                {
+                                    "code": "10",
+                                    "name": "Uttara Karnataka Horata Samiti"
+                                },
+                                {
+                                    "code": "11",
+                                    "name": "Banavasi Balaga"
+                                },
+                                {
+                                    "code": "12",
+                                    "name": "Karnataka Ranadheera Pade"
+                                },
+                                {
+                                    "code": "13",
+                                    "name": "Karnataka Nava Nirmana sene"
+                                },
+                                {
+                                    "code": "14",
+                                    "name": "Kannadapara Sangatanegala Okkuta"
+                                },
+                                {
+                                    "code": "15",
+                                    "name": "Karunada Sevakaru"
+                                },
+                                {
+                                    "code": "16",
+                                    "name": "Kannada Kranti Deepa"
+                                },
+                                {
+                                    "code": "17",
+                                    "name": "Maharastra Ekikarana Samiti",
+                                    "acronym": "MES"
+                                },
+                                {
+                                    "code": "18",
+                                    "name": "Sarva Sanghatanegala Okkuta."
+                                },
+                                {
+                                    "code": "19",
+                                    "name": "others."
+                                }
+                            ]
+                        },
+                        {
+                            "id": "sec-I-1-F",
+                            "code": "F",
+                            "name": "Farmers Organisations",
+                            "children": [
+                                {
+                                    "code": "1",
+                                    "name": "Karnataka Rajya Raitha Sangha (K.S.Puttannaiah Bana)",
+                                    "acronym": "KRRS"
+                                },
+                                {
+                                    "code": "2",
+                                    "name": "Karnataka Rajya Raitha Sangha (Kodihalli Chandrashekhar Bana)",
+                                    "acronym": "KRRS"
+                                },
+                                {
+                                    "code": "3",
+                                    "name": "Karnataka Rajya Raitha Sangha (Prof Nanjundaswamy Bana)",
+                                    "acronym": "KRRS"
+                                },
+                                {
+                                    "code": "4",
+                                    "name": "Karnataka Rajya Raitha Sangha (Hucchavanahalli Manjunath Bana)",
+                                    "acronym": "KRRS"
+                                },
+                                {
+                                    "code": "5",
+                                    "name": "Karnataka Rajya Raitha Sangha (K.T.Gangadhar Bana)",
+                                    "acronym": "KRRS"
+                                },
+                                {
+                                    "code": "6",
+                                    "name": "Karnataka Rajya Raitha Sangha (Samuhika Nayakatva)",
+                                    "acronym": "KRRS"
+                                },
+                                {
+                                    "code": "7",
+                                    "name": "Karnataka Raitha Sangha (Sharanappa Yaradoni Bana)"
+                                },
+                                {
+                                    "code": "8",
+                                    "name": "Karnataka Prantha Raitha Sangha (Maruthi Manpade Bana)"
+                                },
+                                {
+                                    "code": "9",
+                                    "name": "Karnataka Rajya Kabbu Belegarara Sangha"
+                                },
+                                {
+                                    "code": "10",
+                                    "name": "Samyuktha Horata - Karnataka"
+                                },
+                                {
+                                    "code": "11",
+                                    "name": "Akhanda Karnataka Raitha Sangha"
+                                },
+                                {
+                                    "code": "12",
+                                    "name": "Kabini Raitha Hitharakshana Samithi & Kabbu Belegarara Sangha"
+                                },
+                                {
+                                    "code": "13",
+                                    "name": "Mandya Jilla Raitha Hitharakshana Samithi"
+                                },
+                                {
+                                    "code": "14",
+                                    "name": "Malaprabha Mahadayi Kalasa-Banduri, Pakshathita Raitha Horata Samithi"
+                                },
+                                {
+                                    "code": "15",
+                                    "name": "Raitha Sene - Karnataka"
+                                },
+                                {
+                                    "code": "16",
+                                    "name": "Akhila Bharatha Kisan Sabha"
+                                },
+                                {
+                                    "code": "17",
+                                    "name": "Bharatiya Kisan Sabha"
+                                },
+                                {
+                                    "code": "18",
+                                    "name": "Bharatiya Krishika Samaja"
+                                },
+                                {
+                                    "code": "19",
+                                    "name": "Karnataka Kisan Sangha"
+                                },
+                                {
+                                    "code": "20",
+                                    "name": "Karnataka Raitha Hitarakshana Vedike"
+                                },
+                                {
+                                    "code": "21",
+                                    "name": "Malenadu Raitha Horata Samithi"
+                                },
+                                {
+                                    "code": "22",
+                                    "name": "Negilayogi Raitha Seva Sangha"
+                                },
+                                {
+                                    "code": "23",
+                                    "name": "Bayalu Seeme Karnataka Rajya Raitha Sangha"
+                                },
+                                {
+                                    "code": "24",
+                                    "name": "Karnataka Rajya Mavu & Tengu Belegarara Sangha"
+                                },
+                                {
+                                    "code": "25",
+                                    "name": "Karnataka Rajya Reshme Belegarara Sangha"
+                                },
+                                {
+                                    "code": "26",
+                                    "name": "Karnataka Rajya Dalimbe Belegarara Sangha"
+                                },
+                                {
+                                    "code": "27",
+                                    "name": "Karnataka Rajya Tambaku Belegarara Sangha"
+                                },
+                                {
+                                    "code": "28",
+                                    "name": "Others"
+                                }
+                            ]
+                        },
+                        {
+                            "id": "sec-I-1-G",
+                            "code": "G",
+                            "name": "Labour Organisations",
+                            "children": [
+                                {
+                                    "code": "1",
+                                    "name": "Centre of Indian Trade Union (CITU)",
+                                    "acronym": "CITU"
+                                },
+                                {
+                                    "code": "2",
+                                    "name": "All India Trade Union Congress (AITUC)",
+                                    "acronym": "AITUC"
+                                },
+                                {
+                                    "code": "3",
+                                    "name": "Trade Union Co-Ordination Center (TUCC)",
+                                    "acronym": "TUCC"
+                                },
+                                {
+                                    "code": "4",
+                                    "name": "Indian National Trade Union Congress (INTUC)",
+                                    "acronym": "INTUC"
+                                },
+                                {
+                                    "code": "5",
+                                    "name": "United Trade Union Center (UTUC)",
+                                    "acronym": "UTUC"
+                                },
+                                {
+                                    "code": "6",
+                                    "name": "Bharathiya Mazdur Sangha (BMS)",
+                                    "acronym": "BMS"
+                                },
+                                {
+                                    "code": "7",
+                                    "name": "Hindu Mazdur Sabha (HMS)",
+                                    "acronym": "HMS"
+                                },
+                                {
+                                    "code": "8",
+                                    "name": "City Tourist Taxi Owner Organisation"
+                                },
+                                {
+                                    "code": "9",
+                                    "name": "Karnataka Garments Labours Union"
+                                },
+                                {
+                                    "code": "10",
+                                    "name": "All Karnataka Maxicab and Motors Cab Owner's Welfare Association"
+                                },
+                                {
+                                    "code": "11",
+                                    "name": "Auto Riksha Drivers Union (ARDU)",
+                                    "acronym": "ARDU"
+                                },
+                                {
+                                    "code": "12",
+                                    "name": "Bangalore Tourist Taxi Association"
+                                },
+                                {
+                                    "code": "13",
+                                    "name": "Adarsha Auto and Taxi Drivers Association"
+                                },
+                                {
+                                    "code": "14",
+                                    "name": "All Karnataka Goods Auto Drivers Association"
+                                },
+                                {
+                                    "code": "15",
+                                    "name": "Auto Drivers Association"
+                                },
+                                {
+                                    "code": "16",
+                                    "name": "Federation of Karnataka State Lorry Owners and Agents Association"
+                                },
+                                {
+                                    "code": "17",
+                                    "name": "Karnataka Rajya Kattada Kattuva & Kallu Odeyuva Quari Karmikara Sangha"
+                                },
+                                {
+                                    "code": "18",
+                                    "name": "Karnataka Rajya Krushi Cooli Karmikara Sangha"
+                                },
+                                {
+                                    "code": "19",
+                                    "name": "Karnataka State Palike, CMC, TP & PP Daily Wages Employees Association"
+                                },
+                                {
+                                    "code": "20",
+                                    "name": "Karnataka Rajya Raitha Anuvugarara Sanga (R), Bangalore."
+                                },
+                                {
+                                    "code": "21",
+                                    "name": "Others"
+                                }
+                            ]
+                        },
+                        {
+                            "id": "sec-I-1-H",
+                            "code": "H",
+                            "name": "Service Organisations",
+                            "children": [
+                                {
+                                    "code": "1",
+                                    "name": "Karnataka State Government Employees Association."
+                                },
+                                {
+                                    "code": "2",
+                                    "name": "Karnataka State Government Daily Wages Employees Federation."
+                                },
+                                {
+                                    "code": "3",
+                                    "name": "Karnataka State Legislative Employees Association."
+                                },
+                                {
+                                    "code": "4",
+                                    "name": "KPTCL Employees Union.",
+                                    "acronym": "KPTCL"
+                                },
+                                {
+                                    "code": "5",
+                                    "name": "Karnataka State Anganawadi Karyakarteyara /Sahayakiyara Union"
+                                },
+                                {
+                                    "code": "6",
+                                    "name": "Karnataka State Anganawadi Karyakarteyara /Sahayakiyara Federation (AITUC)",
+                                    "acronym": "AITUC"
+                                },
+                                {
+                                    "code": "7",
+                                    "name": "Karnataka State Anganawadi Karyakarteyara /Sahayakiyara Federation. (TUCC)",
+                                    "acronym": "TUCC"
+                                },
+                                {
+                                    "code": "8",
+                                    "name": "Karnataka State Anganavadi Samyuktha Employees Association. (UTUC)",
+                                    "acronym": "UTUC"
+                                },
+                                {
+                                    "code": "9",
+                                    "name": "Karnataka State Government Doctors Association"
+                                },
+                                {
+                                    "code": "10",
+                                    "name": "Karnataka State Veterinary Doctors Association"
+                                },
+                                {
+                                    "code": "11",
+                                    "name": "Ayush Doctors Association"
+                                },
+                                {
+                                    "code": "12",
+                                    "name": "KSRTC Employees Association",
+                                    "acronym": "KSRTC"
+                                },
+                                {
+                                    "code": "13",
+                                    "name": "BBMP Employees and Officers Association",
+                                    "acronym": "BBMP"
+                                },
+                                {
+                                    "code": "14",
+                                    "name": "Karnataka State Asha Karyahartheyara Federation (AITUC)",
+                                    "acronym": "AITUC"
+                                },
+                                {
+                                    "code": "15",
+                                    "name": "Karnataka State Asha Karyahartheyara Association (CITU)",
+                                    "acronym": "CITU"
+                                },
+                                {
+                                    "code": "16",
+                                    "name": "Karnataka State Samyuktha Asha Karyahartheyara Association. (AIUTUC)",
+                                    "acronym": "AIUTUC"
+                                },
+                                {
+                                    "code": "17",
+                                    "name": "All India Post Office Employees Association"
+                                },
+                                {
+                                    "code": "18",
+                                    "name": "Bank Of India Employees Association"
+                                },
+                                {
+                                    "code": "19",
+                                    "name": "Karnataka Rajya Grama Panchayath Employees Association (CITU)",
+                                    "acronym": "CITU"
+                                },
+                                {
+                                    "code": "20",
+                                    "name": "BSNL Employees Association",
+                                    "acronym": "BSNL"
+                                },
+                                {
+                                    "code": "21",
+                                    "name": "Karnataka State Government Medical Education Department Nursing Officers Association (R)"
+                                },
+                                {
+                                    "code": "22",
+                                    "name": "Life Insurance Corporation (LIC) Officers and Employees Association",
+                                    "acronym": "LIC"
+                                },
+                                {
+                                    "code": "23",
+                                    "name": "Others"
+                                }
+                            ]
+                        },
+                        {
+                            "id": "sec-I-1-I",
+                            "code": "I",
+                            "name": "Student Organisations",
+                            "children": [
+                                {
+                                    "code": "1",
+                                    "name": "Akila Bharatha Vidyarthi Parishath (ABVP)",
+                                    "acronym": "ABVP"
+                                },
+                                {
+                                    "code": "2",
+                                    "name": "National Student Union Of India (NSUI) (Congress)",
+                                    "acronym": "NSUI"
+                                },
+                                {
+                                    "code": "3",
+                                    "name": "Student Fedaration Of India (SFI) (Comunist (M), (CPI)",
+                                    "acronym": "SFI"
+                                },
+                                {
+                                    "code": "4",
+                                    "name": "Democratic Youth Fedaration Of India (DYFI) (Comunist)",
+                                    "acronym": "DYFI"
+                                },
+                                {
+                                    "code": "5",
+                                    "name": "All India Democratic Student Organization (AIDSO)",
+                                    "acronym": "AIDSO"
+                                },
+                                {
+                                    "code": "6",
+                                    "name": "All India Democratic Youth Organization (AIDYO)",
+                                    "acronym": "AIDYO"
+                                },
+                                {
+                                    "code": "7",
+                                    "name": "All India Youth Fedration (AIYF)",
+                                    "acronym": "AIYF"
+                                },
+                                {
+                                    "code": "8",
+                                    "name": "Campus Front Of India (CFI)",
+                                    "acronym": "CFI"
+                                },
+                                {
+                                    "code": "9",
+                                    "name": "Student Islamic Organization (SIO)",
+                                    "acronym": "SIO"
+                                },
+                                {
+                                    "code": "10",
+                                    "name": "All India Youth Organization (AIYO)",
+                                    "acronym": "AIYO"
+                                },
+                                {
+                                    "code": "11",
+                                    "name": "South Kerala Sunni Student Fedaration (SKSSF)",
+                                    "acronym": "SKSSF"
+                                },
+                                {
+                                    "code": "12",
+                                    "name": "Others"
+                                }
+                            ]
+                        },
+                        {
+                            "id": "sec-I-1-J",
+                            "code": "J",
+                            "name": "Teachers Organisations",
+                            "children": [
+                                {
+                                    "code": "1",
+                                    "name": "Karnataka Rajya Padavi Poorva Kaalejugala Upanyasakara Sangha (R)"
+                                },
+                                {
+                                    "code": "2",
+                                    "name": "Sarkaari Padavi Kaalejugala Athiti Upanyasakara Rajya Samanvaya Samithi (R) (Karnataka Rajya Sarkaari Prathama Darje Kaalegugala Athiti Upanyasakara Sanghatanegala Okkuta (R))"
+                                },
+                                {
+                                    "code": "20",
+                                    "name": "Chikkodi Jilla Horatasamithi (Kurune Bana)"
+                                },
+                                {
+                                    "code": "21",
+                                    "name": "Karnataka Mekedatu Horata Samithi"
+                                },
+                                {
+                                    "code": "22",
+                                    "name": "Samana Manaskara Vedike"
+                                },
+                                {
+                                    "code": "23",
+                                    "name": "Slum Janandolana Samithi"
+                                },
+                                {
+                                    "code": "24",
+                                    "name": "Karnataka Nela, Jala, Parisara Rakshana Samithi"
+                                },
+                                {
+                                    "code": "25",
+                                    "name": "Aranya Bhumi & Vasathi Hakku Horata Samithi"
+                                },
+                                {
+                                    "code": "26",
+                                    "name": "Others"
+                                }
+                            ]
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "id": "sec-II",
+            "section": "II",
+            "code": "II",
+            "name": "Current Affairs",
+            "children": [
+                {
+                    "id": "sec-II-1",
+                    "code": "1",
+                    "name": "Political Parties",
+                    "children": [
+                        {
+                            "code": "1",
+                            "name": "Bharatiya Janata Party (BJP)",
+                            "acronym": "BJP"
+                        },
+                        {
+                            "code": "2",
+                            "name": "Indian National Congress (INC)",
+                            "acronym": "INC"
+                        },
+                        {
+                            "code": "3",
+                            "name": "Janata Dal Secular (JDS)",
+                            "acronym": "JDS"
+                        },
+                        {
+                            "code": "4",
+                            "name": "AamAdmi Party (AAP)",
+                            "acronym": "AAP"
+                        },
+                        {
+                            "code": "5",
+                            "name": "Communist Party of India Marxist (CPIM)",
+                            "acronym": "CPIM"
+                        },
+                        {
+                            "code": "6",
+                            "name": "LokaSatta Party"
+                        },
+                        {
+                            "code": "7",
+                            "name": "Bharatiya PrajaPaksha (BPP)",
+                            "acronym": "BPP"
+                        },
+                        {
+                            "code": "8",
+                            "name": "Socialist Democratic Party of India (SDPI)",
+                            "acronym": "SDPI"
+                        },
+                        {
+                            "code": "9",
+                            "name": "Maharashtra Ekikaran Samiti (MES)",
+                            "acronym": "MES"
+                        },
+                        {
+                            "code": "10",
+                            "name": "Samajawadi Party"
+                        },
+                        {
+                            "code": "11",
+                            "name": "Janatha Dal (United)",
+                            "acronym": "JDU"
+                        },
+                        {
+                            "code": "12",
+                            "name": "Republican Party of India (RPI)",
+                            "acronym": "RPI"
+                        },
+                        {
+                            "code": "13",
+                            "name": "Bahujan Samaj Party (BSP)",
+                            "acronym": "BSP"
+                        },
+                        {
+                            "code": "14",
+                            "name": "Karnataka Rashtriya Samithi (KRS)",
+                            "acronym": "KRS"
+                        },
+                        {
+                            "code": "15",
+                            "name": "Karunadu Party"
+                        },
+                        {
+                            "code": "16",
+                            "name": "Bharatiya Peoples Party"
+                        },
+                        {
+                            "code": "17",
+                            "name": "All India Majlis-E-Ittehadual Muslimeen (AIMIM)",
+                            "acronym": "AIMIM"
+                        },
+                        {
+                            "code": "18",
+                            "name": "Bharatiya Dr.B.R.Ambedkar Janatha Party"
+                        },
+                        {
+                            "code": "19",
+                            "name": "Democratic Praja Kranthi Party"
+                        },
+                        {
+                            "code": "20",
+                            "name": "Karnataka Prajakeeya Party"
+                        },
+                        {
+                            "code": "21",
+                            "name": "Karnataka Jantha Party"
+                        },
+                        {
+                            "code": "22",
+                            "name": "Uttama Prajakeeya Party"
+                        },
+                        {
+                            "code": "23",
+                            "name": "Karnataka Pragnyawantha Janatha Party"
+                        },
+                        {
+                            "code": "24",
+                            "name": "All India Mahila Empowerment Party (AIMEP)",
+                            "acronym": "AIMEP"
+                        },
+                        {
+                            "code": "25",
+                            "name": "Sarwa Janatha Paksha"
+                        },
+                        {
+                            "code": "26",
+                            "name": "All India Raitha Party"
+                        },
+                        {
+                            "code": "27",
+                            "name": "Others"
+                        }
+                    ]
+                },
+                {
+                    "id": "sec-II-2",
+                    "code": "I",
+                    "name": "Left Wing Organisation",
+                    "children": [
+                        {
+                            "code": "1",
+                            "name": "Pragthipara Vidyarthi Kendra"
+                        },
+                        {
+                            "code": "2",
+                            "name": "Progressive Youth Centre"
+                        },
+                        {
+                            "code": "3",
+                            "name": "Rytha Coolikarara Sangha"
+                        },
+                        {
+                            "code": "4",
+                            "name": "Karnataka Janashakthi Sanghatane"
+                        },
+                        {
+                            "code": "5",
+                            "name": "Karnataka Vidyarthi Sanghatane"
+                        },
+                        {
+                            "code": "6",
+                            "name": "Mahila Jagruthi"
+                        },
+                        {
+                            "code": "7",
+                            "name": "Bhoomimattu Vasathihakku Vanchithara Horata Samiti"
+                        },
+                        {
+                            "code": "8",
+                            "name": "Karnataka Komu Souhardha Vedike"
+                        },
+                        {
+                            "code": "9",
+                            "name": "Shramika Shakthi Sanghatane"
+                        },
+                        {
+                            "code": "10",
+                            "name": "People's Union for Civil Liberties (PUCL)",
+                            "acronym": "PUCL"
+                        },
+                        {
+                            "code": "11",
+                            "name": "Others"
+                        }
+                    ]
+                },
+                {
+                    "id": "sec-II-3",
+                    "code": "2",
+                    "name": "Terror Organisations",
+                    "children": [
+                        {
+                            "code": "1",
+                            "name": "Home Grown Terror Organisation",
+                            "children": [
+                                {
+                                    "code": "a",
+                                    "name": "Student Islamic Movement of India (SIMI)",
+                                    "acronym": "SIMI"
+                                },
+                                {
+                                    "code": "b",
+                                    "name": "Communist Party of India (Maoist), all its formations and front organizations"
+                                },
+                                {
+                                    "code": "c",
+                                    "name": "Communist Party of India (Marxist-Leninist) People's War, all its formations and front organizations"
+                                },
+                                {
+                                    "code": "d",
+                                    "name": "Deendar Anjuman"
+                                },
+                                {
+                                    "code": "e",
+                                    "name": "Maoist Communist Centre of India, all its formations and front organizations"
+                                },
+                                {
+                                    "code": "f",
+                                    "name": "People's Liberation Army",
+                                    "acronym": "PLA"
+                                },
+                                {
+                                    "code": "g",
+                                    "name": "Al-Umma"
+                                }
+                            ]
+                        },
+                        {
+                            "code": "2",
+                            "name": "Pakistan Sponsered Terror Organisation",
+                            "children": [
+                                {
+                                    "code": "a",
+                                    "name": "Al-Umar-Mujahideen"
+                                },
+                                {
+                                    "code": "b",
+                                    "name": "Al-Badr"
+                                },
+                                {
+                                    "code": "c",
+                                    "name": "Dukhtaran-e-Millat"
+                                },
+                                {
+                                    "code": "d",
+                                    "name": "Hizbul Mujahideen / Hizbul Mujahideen PirPanjal Regiment"
+                                },
+                                {
+                                    "code": "e",
+                                    "name": "Harkat-ul-Mujahideen / Harkatul-Ansar / Jamiatul-Ansar"
+                                },
+                                {
+                                    "code": "f",
+                                    "name": "Indian Mujahideen, all its formations and front organizations",
+                                    "acronym": "IM"
+                                },
+                                {
+                                    "code": "g",
+                                    "name": "Jaish-e-Mohammed/Tahrik-e-Furqan",
+                                    "acronym": "JeM"
+                                },
+                                {
+                                    "code": "h",
+                                    "name": "Jamaat-ul-Mujahideen Bangladesh, all its formations and front organizations",
+                                    "acronym": "JMB"
+                                },
+                                {
+                                    "code": "i",
+                                    "name": "Jammu and Kashmir Islamic Front"
+                                },
+                                {
+                                    "code": "j",
+                                    "name": "Jamaat-ul-Mujahideen"
+                                },
+                                {
+                                    "code": "k",
+                                    "name": "Lashkar-e-Taiba / Pasban-e-AhleHadis",
+                                    "acronym": "LeT"
+                                },
+                                {
+                                    "code": "l",
+                                    "name": "Tehreek-ul-Mujahideen and all its manifestations"
+                                }
+                            ]
+                        },
+                        {
+                            "code": "3",
+                            "name": "Pro Khalistan Terror Organisation",
+                            "children": [
+                                {
+                                    "code": "a",
+                                    "name": "International Sikh Youth Federation",
+                                    "acronym": "ISYF"
+                                },
+                                {
+                                    "code": "b",
+                                    "name": "Khalistan Liberation Force and all its manifestations",
+                                    "acronym": "KLF"
+                                },
+                                {
+                                    "code": "c",
+                                    "name": "Khalistan Commando Force",
+                                    "acronym": "KCF"
+                                },
+                                {
+                                    "code": "d",
+                                    "name": "Khalistan Zindabad Force",
+                                    "acronym": "KZF"
+                                }
+                            ]
+                        },
+                        {
+                            "code": "4",
+                            "name": "Pro LTTE Terror Organisation",
+                            "children": [
+                                {
+                                    "code": "a",
+                                    "name": "Liberation Tigers of Tamil Eelam",
+                                    "acronym": "LTTE"
+                                },
+                                {
+                                    "code": "b",
+                                    "name": "Tamil Nadu Liberation Army"
+                                },
+                                {
+                                    "code": "c",
+                                    "name": "Tamil National Retrieval Troops"
+                                }
+                            ]
+                        },
+                        {
+                            "code": "5",
+                            "name": "Jihadi Terror Organisation",
+                            "children": [
+                                {
+                                    "code": "a",
+                                    "name": "Al-Qaeda / al-Qaeda in the Indian Subcontinent and all its manifestations",
+                                    "acronym": "AQIS"
+                                },
+                                {
+                                    "code": "b",
+                                    "name": "Islamic State of Iraq and the Levant / Islamic State of Iraq and the Levant - Khorasan Province and all its manifestations",
+                                    "acronym": "ISIL"
+                                }
+                            ]
+                        },
+                        {
+                            "code": "6",
+                            "name": "North-Eastern Insurgency",
+                            "children": [
+                                {
+                                    "code": "a",
+                                    "name": "All Tripura Tiger Force",
+                                    "acronym": "ATTF"
+                                },
+                                {
+                                    "code": "b",
+                                    "name": "Akhil Bharat Nepali Ekta Samaj"
+                                },
+                                {
+                                    "code": "c",
+                                    "name": "Garo National Liberation Army, all its formations and front organizations",
+                                    "acronym": "GNLA"
+                                },
+                                {
+                                    "code": "d",
+                                    "name": "Kamtapur Liberation Organisation, all its formations and front organizations",
+                                    "acronym": "KLO"
+                                },
+                                {
+                                    "code": "e",
+                                    "name": "Kangleipak Communist Party",
+                                    "acronym": "KCP"
+                                },
+                                {
+                                    "code": "f",
+                                    "name": "Kanglei Yawol Kanna Lup",
+                                    "acronym": "KYKL"
+                                },
+                                {
+                                    "code": "g",
+                                    "name": "Manipur People's Liberation Front",
+                                    "acronym": "MPLF"
+                                },
+                                {
+                                    "code": "h",
+                                    "name": "National Socialist Council of Nagaland (Khaplang), all its formations and front organizations",
+                                    "acronym": "NSCN-K"
+                                },
+                                {
+                                    "code": "i",
+                                    "name": "National Democratic Front of Boroland",
+                                    "acronym": "NDFB"
+                                },
+                                {
+                                    "code": "j",
+                                    "name": "National Liberation Front of Tripura",
+                                    "acronym": "NLFT"
+                                },
+                                {
+                                    "code": "k",
+                                    "name": "National Socialist Council of Nagaland",
+                                    "acronym": "NSCN"
+                                },
+                                {
+                                    "code": "l",
+                                    "name": "People's Revolutionary Party of Kangleipak",
+                                    "acronym": "PREPAK"
+                                },
+                                {
+                                    "code": "m",
+                                    "name": "United Liberation Front of Assam",
+                                    "acronym": "ULFA"
+                                },
+                                {
+                                    "code": "n",
+                                    "name": "United National Liberation Front",
+                                    "acronym": "UNLF"
+                                }
+                            ]
+                        },
+                        {
+                            "code": "7",
+                            "name": "Other Terror Organisation",
+                            "children": [
+                                {
+                                    "code": "a",
+                                    "name": "Organisations listed in the Schedule to the U.N. Prevention and Suppression of Terrorism (Implementation of Security Council Resolutions) Order, 2007 made under section 2 of the United Nations (Security Council) Act, 1947 and amended from time to time."
+                                },
+                                {
+                                    "code": "b",
+                                    "name": "Nagarj Jambagi gang."
+                                }
+                            ]
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "id": "sec-III",
+            "section": "III",
+            "code": "III",
+            "name": "Other Important Aspects",
+            "children": [
+                {
+                    "id": "sec-III-1",
+                    "code": "1",
+                    "name": "Dossiers",
+                    "children": [
+                        {
+                            "code": "a",
+                            "name": "Political activists"
+                        },
+                        {
+                            "code": "b",
+                            "name": "Communal elements"
+                        },
+                        {
+                            "code": "c",
+                            "name": "Naxalites and their sympathizers",
+                            "children": [
+                                {
+                                    "code": "1",
+                                    "name": "U.G Naxals"
+                                },
+                                {
+                                    "code": "2",
+                                    "name": "Arrested/Surrendered/Convicted/Acquitted Naxals"
+                                },
+                                {
+                                    "code": "3",
+                                    "name": "Naxal Sympathizer dossiers"
+                                },
+                                {
+                                    "code": "4",
+                                    "name": "Naxal Sighting/Movements /Incidents"
+                                },
+                                {
+                                    "code": "5",
+                                    "name": "List of exchange of fire",
+                                    "children": [
+                                        {
+                                            "code": "a",
+                                            "name": "Death of civilian"
+                                        },
+                                        {
+                                            "code": "b",
+                                            "name": "Death of police"
+                                        },
+                                        {
+                                            "code": "c",
+                                            "name": "Death of Naxalites"
+                                        }
+                                    ]
+                                },
+                                {
+                                    "code": "6",
+                                    "name": "LWE Court Cases",
+                                    "acronym": "LWE"
+                                }
+                            ]
+                        },
+                        {
+                            "code": "d",
+                            "name": "Terrorist and fundamentalists",
+                            "children": [
+                                {
+                                    "code": "1",
+                                    "name": "Arrested/Convicted/acquitted/discharged/on-bail/surrendered/absconding/died in encounter etc."
+                                },
+                                {
+                                    "code": "2",
+                                    "name": "Interrogation reports of all arrested terrorists."
+                                },
+                                {
+                                    "code": "3",
+                                    "name": "Fundamentalists (fund raisers and harborers)"
+                                },
+                                {
+                                    "code": "4",
+                                    "name": "Terror violent incidents"
+                                },
+                                {
+                                    "code": "5",
+                                    "name": "Terror module bust"
+                                },
+                                {
+                                    "code": "6",
+                                    "name": "Court watch"
+                                },
+                                {
+                                    "code": "7",
+                                    "name": "Prison watch"
+                                }
+                            ]
+                        },
+                        {
+                            "code": "e",
+                            "name": "Farmer Leaders"
+                        },
+                        {
+                            "code": "f",
+                            "name": "Labour Leaders"
+                        },
+                        {
+                            "code": "g",
+                            "name": "Linguistic Protagonists"
+                        },
+                        {
+                            "code": "h",
+                            "name": "Ananda Margis"
+                        },
+                        {
+                            "code": "i",
+                            "name": "Any other important persons."
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "id": "sec-IV",
+            "section": "IV",
+            "code": "IV",
+            "name": "Other Important Records",
+            "children": [
+                {
+                    "code": "1",
+                    "name": "List of vital Installations with brief fact sand security audit details."
+                },
+                {
+                    "code": "2",
+                    "name": "List of government/private sector large/medium/small scale industries."
+                },
+                {
+                    "code": "3",
+                    "name": "List of educational Institutions (Schools, Colleges)-with all relevant details. (Management Principal, Teachers and Students)"
+                },
+                {
+                    "code": "4",
+                    "name": "List of places of worship (including Mutts) of various communities with brief details."
+                },
+                {
+                    "code": "5",
+                    "name": "List of fairs and festivals of all communities with brief details."
+                },
+                {
+                    "code": "6",
+                    "name": "List of Hospitals with special facilities if any available (viz..bed/ICU/ ventilators/ ambulance/ oxygen availability etc..)"
+                },
+                {
+                    "code": "7",
+                    "name": "List of explosives and arms dealers with details."
+                },
+                {
+                    "code": "8",
+                    "name": "List of important central government offices and heads with their locations and telephone numbers."
+                },
+                {
+                    "code": "9",
+                    "name": "List of petrol bunks with location and other details."
+                },
+                {
+                    "code": "10",
+                    "name": "List of MLAs, MLCs, MPs, Ministers, ZP/TP/GP/Local Body, Presidents and Vice-presidents Members with brief details. Election statistics. (Voters, Nomination, Boycott, Result). Statistics of all elected representatives of elected bodies have to be maintained. Reports of election related cases should be collected. Booth particulars (normal/sensitive/hypersensitive/ Naxal to be updated on a regular basis)"
+                },
+                {
+                    "code": "11",
+                    "name": "List of Ex-MLAs, Ex-MLCs, Ex-MPs, Ex-Ministers, Ex-ZP/TP/GP/Local Body, Ex-Presidents and Ex-vice presidents, members with brief details."
+                },
+                {
+                    "code": "12",
+                    "name": "Proceedings of KDP meetings held at taluk and district level.",
+                    "acronym": "KDP"
+                },
+                {
+                    "code": "13",
+                    "name": "List of local Newspapers with details of editors and journalists."
+                },
+                {
+                    "code": "14",
+                    "name": "List of politically sensitive villages/areas."
+                },
+                {
+                    "code": "15",
+                    "name": "List of communally sensitive areas (composition of the population, communal history, existing disputes between the communities, local causes for communal tension and previous rioting in the area with list of communal goondas)"
+                },
+                {
+                    "code": "16",
+                    "name": "List of radical preachers and pro-conversion, organizations and fundamentalists with details."
+                },
+                {
+                    "code": "17",
+                    "name": "List of floods affected areas (including details of loss and compensation)"
+                },
+                {
+                    "code": "18",
+                    "name": "List of sensational crimes and rioting cases with details of trial progress."
+                },
+                {
+                    "code": "19",
+                    "name": "List of influential persons who can be helpful in defusing communal tension with their details."
+                },
+                {
+                    "code": "20",
+                    "name": "A jurisdictional map shall be maintained in all the units accordingly."
+                },
+                {
+                    "code": "21",
+                    "name": "A guard file regarding circulars issued from Head Quarters shall be maintained chronologically."
+                },
+                {
+                    "code": "22",
+                    "name": "Correspondence: Separate files shall be maintained subject-wise on the routine correspondence chronologically."
+                },
+                {
+                    "code": "23",
+                    "name": "The Daily Situation Report",
+                    "acronym": "DSR"
+                },
+                {
+                    "code": "24",
+                    "name": "Alerts - Alerts will be issued in the prescribed format"
+                },
+                {
+                    "code": "25",
+                    "name": "Minutes of the assembly proceedings (HQ)"
+                },
+                {
+                    "code": "26",
+                    "name": "Proceedings of the cabinet meeting held (HQ)"
+                },
+                {
+                    "code": "27",
+                    "name": "List of Cabinet/State ministers with portfolios previous data should also be maintained."
+                },
+                {
+                    "code": "28",
+                    "name": "Assaults/murders in the state having political connections and their ramifications."
+                },
+                {
+                    "code": "29",
+                    "name": "Any other matter of importance."
+                }
+            ]
+        }
+    ]
+}
