@@ -1,15 +1,25 @@
 import Link from "next/link";
 import {
   ArrowRight,
+  Cpu,
+  Database,
+  FileText,
   FolderTree,
+  Gauge,
+  KeyRound,
+  Lock,
   LockKeyhole,
   Search,
+  ShieldCheck,
   Smartphone,
+  WifiOff,
 } from "lucide-react";
 import { BrandMark } from "@/components/layout/BrandMark";
+import { LandingPhoneMockup } from "@/components/features/LandingPhoneMockup";
 import { Badge } from "@/components/ui/Badge";
 import { Card, CardContent } from "@/components/ui/Card";
-import { STANDING_ORDER_SECTIONS } from "@/types/vault";
+
+const WAVEFORM_HEIGHTS = [38, 68, 52, 92, 64, 84, 46, 76, 58, 96, 50, 72] as const;
 
 export default function HomePage() {
   return (
@@ -17,7 +27,7 @@ export default function HomePage() {
       {/* Top Header */}
       <header className="pt-safe border-b border-[var(--border-subtle)] bg-[var(--bg-canvas)]/95 backdrop-blur-md sticky top-0 z-20">
         <div className="mx-auto max-w-5xl px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
-          <BrandMark />
+          <BrandMark subtitle="Secure Record Vault" />
           <div className="flex items-center gap-2">
             <Link
               href="/login"
@@ -37,89 +47,220 @@ export default function HomePage() {
       </header>
 
       {/* Main Content */}
-      <main className="flex-1 mx-auto w-full max-w-5xl px-4 sm:px-6 py-8 sm:py-14 space-y-10">
-        {/* Hero */}
-        <section className="space-y-5 max-w-2xl">
-          <Badge variant="blue">End-to-End Encrypted · Android-First PWA</Badge>
-          <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-[var(--accent-primary)] leading-[1.15]">
-            Your private Standing Order 11 record vault, built for mobile speed.
-          </h1>
-          <p className="text-base sm:text-lg text-[var(--text-secondary)] leading-relaxed">
-            RAO VAULT organizes sensitive documents, PDFs, Word files, and
-            standardized Part-1 to Part-4 proforma dossiers under the canonical
-            four-section hierarchy—encrypted locally in your browser before
-            anything leaves your device.
-          </p>
+      <main className="flex-1 mx-auto w-full max-w-5xl px-4 sm:px-6 py-8 sm:py-12 space-y-12">
+        {/* Split Hero + Phone Mockup Preview */}
+        <section className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
+          <div className="lg:col-span-7 space-y-5">
+            <Badge variant="blue">
+              <Lock className="h-3 w-3" />
+              End-to-End Encrypted · Android-First PWA
+            </Badge>
 
-          <div className="flex flex-col sm:flex-row gap-3 pt-2">
-            <Link
-              href="/vault"
-              className="inline-flex items-center justify-center gap-2 min-h-[52px] px-6 text-base font-semibold rounded-[var(--radius-md)] bg-[var(--accent-primary)] text-white hover:bg-[var(--accent-primary-hover)] shadow-[var(--shadow-xs)] transition-colors"
-            >
-              Explore Vault Workspace
-              <ArrowRight className="h-4 w-4" />
-            </Link>
-            <Link
-              href="/signup"
-              className="inline-flex items-center justify-center min-h-[52px] px-6 text-base font-semibold rounded-[var(--radius-md)] bg-[var(--bg-surface)] text-[var(--text-primary)] border border-[var(--border-default)] hover:bg-[var(--bg-surface-hover)] transition-colors"
-            >
-              Create Private Account
-            </Link>
+            <h1 className="text-3xl sm:text-4xl lg:text-[42px] font-bold tracking-tight text-[var(--accent-primary)] leading-[1.13]">
+              Your private secure record vault, built for mobile speed.
+            </h1>
+
+            <p className="text-base sm:text-lg text-[var(--text-secondary)] leading-relaxed max-w-xl">
+              RAO VAULT organizes sensitive documents, PDFs, Word files, and
+              standardized proforma dossiers under a structured hierarchical
+              directory—encrypted locally in your browser before anything leaves
+              your device.
+            </p>
+
+            <div className="flex flex-col sm:flex-row gap-3 pt-1">
+              <Link
+                href="/vault"
+                className="inline-flex items-center justify-center gap-2 min-h-[52px] px-6 text-base font-semibold rounded-[var(--radius-md)] bg-[var(--accent-primary)] text-white hover:bg-[var(--accent-primary-hover)] shadow-[var(--shadow-xs)] transition-colors"
+              >
+                Explore Vault Workspace
+                <ArrowRight className="h-4 w-4" />
+              </Link>
+              <Link
+                href="/signup"
+                className="inline-flex items-center justify-center min-h-[52px] px-6 text-base font-semibold rounded-[var(--radius-md)] bg-[var(--bg-surface)] text-[var(--text-primary)] border border-[var(--border-default)] hover:bg-[var(--bg-surface-hover)] transition-colors"
+              >
+                Create Private Account
+              </Link>
+            </div>
+          </div>
+
+          <div className="lg:col-span-5">
+            <LandingPhoneMockup />
           </div>
         </section>
 
-        {/* Core Capabilities */}
-        <section aria-label="Core capabilities" className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+        {/* 4 Core Capabilities */}
+        <section
+          aria-label="Core capabilities"
+          className="grid grid-cols-1 sm:grid-cols-2 gap-3.5"
+        >
           <CapabilityCard
             icon={<FolderTree className="h-5 w-5" />}
-            title="Standing Order 11 Tree"
-            description="One-click directory seeding from a validated JSON hierarchy across all four canonical sections, plus custom folders."
+            title="Structured Directory"
+            description="One-click directory initialization from validated hierarchical templates across secure categories, plus custom workspace folders."
           />
           <CapabilityCard
             icon={<Search className="h-5 w-5" />}
             title="Instant Acronym Lookup"
-            description="Jump straight to any folder by acronym or full name directly from the mobile search tab."
+            description="Jump straight to any folder or encrypted record by acronym, title, or file type directly from the mobile search tab."
           />
           <CapabilityCard
             icon={<LockKeyhole className="h-5 w-5" />}
             title="Client-Side AES-GCM"
-            description="File blobs, folder titles, and proforma notes are encrypted with Web Crypto PBKDF2 + AES-GCM and backed by a recovery key."
+            description="File blobs, folder titles, and proforma dossiers are encrypted with Web Crypto PBKDF2 + AES-GCM and backed by a recovery key."
           />
           <CapabilityCard
             icon={<Smartphone className="h-5 w-5" />}
-            title="Android Home Screen PWA"
-            description="Standalone launch experience, thumb-zone bottom navigation, bottom sheets, and safe offline fallback."
+            title="Android & Desktop PWA"
+            description="Standalone launch experience, thumb-zone bottom navigation, full-page Word editor, and safe offline fallback."
           />
         </section>
 
-        {/* 4 Canonical Sections Preview */}
-        <section aria-label="Standing Order 11 Sections" className="space-y-3">
-          <div className="flex items-center justify-between">
-            <h2 className="text-sm font-semibold uppercase tracking-wider text-[var(--text-muted)]">
-              Standing Order 11 Hierarchy
+        {/* Real-Time Encryption & Sync Engine */}
+        <section
+          aria-label="Real-Time Encryption and Sync Engine"
+          className="space-y-3.5"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="text-xs font-bold uppercase tracking-wider text-[var(--text-muted)]">
+              Real-Time Encryption &amp; Sync Engine
             </h2>
-            <span className="text-xs font-medium text-[var(--accent-secondary)]">
-              4 Core Sections
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--accent-tint)] border border-[var(--accent-tint-strong)] px-3 py-1 text-xs font-semibold text-[var(--accent-primary)]">
+              <span className="h-2 w-2 rounded-full bg-[#0F766E] animate-pulse" />
+              Active · Local Zero-Knowledge Pipeline
             </span>
           </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            {STANDING_ORDER_SECTIONS.map((sec) => (
-              <Card key={sec.section} surface="muted">
-                <CardContent className="p-4 flex items-center gap-3.5">
-                  <span className="flex h-10 w-10 items-center justify-center rounded-[var(--radius-md)] bg-[var(--accent-primary)] text-white text-sm font-bold shrink-0">
-                    {sec.section}
-                  </span>
-                  <div className="min-w-0">
-                    <p className="text-sm font-semibold text-[var(--text-primary)] truncate">
-                      {sec.title}
+
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            {/* Left Card: Client-Side Encryption Pipeline */}
+            <Card surface="elevated">
+              <CardContent className="p-5 space-y-5">
+                <div className="flex items-center justify-between gap-2">
+                  <h3 className="text-sm font-bold text-[var(--text-primary)]">
+                    Client-Side Encryption Pipeline
+                  </h3>
+                  <Badge variant="blue">Zero Server Plaintext</Badge>
+                </div>
+
+                <div className="grid grid-cols-2 sm:flex sm:items-center sm:justify-between gap-3 pt-1">
+                  <PipelineNode
+                    icon={<FileText className="h-5 w-5" />}
+                    title="Local Document"
+                    subtitle="PDF / Word"
+                  />
+                  <PipelineConnector />
+                  <PipelineNode
+                    icon={<KeyRound className="h-5 w-5" />}
+                    title="AES-GCM Cipher"
+                    subtitle="256-bit DEK"
+                    highlight
+                  />
+                  <PipelineConnector delayClass="[animation-delay:0.55s]" />
+                  <PipelineNode
+                    icon={<Lock className="h-5 w-5" />}
+                    title="Zero-Knowledge"
+                    subtitle="Encrypted Blob"
+                  />
+                  <PipelineConnector delayClass="[animation-delay:1.1s]" />
+                  <PipelineNode
+                    icon={<Database className="h-5 w-5" />}
+                    title="Private Vault"
+                    subtitle="RLS Storage"
+                  />
+                </div>
+
+                <p className="text-xs text-[var(--text-secondary)] leading-relaxed pt-1 border-t border-[var(--border-subtle)]">
+                  Every document, title, and folder label receives a fresh 96-bit
+                  random IV inside your browser before ciphertext leaves your
+                  device.
+                </p>
+              </CardContent>
+            </Card>
+
+            {/* Right Card: Live Vault Telemetry */}
+            <Card surface="elevated">
+              <CardContent className="p-5 space-y-4">
+                <div className="flex items-center justify-between gap-2">
+                  <h3 className="text-sm font-bold text-[var(--text-primary)]">
+                    Live Vault Telemetry
+                  </h3>
+                  <Badge variant="success">Web Crypto Ready</Badge>
+                </div>
+
+                {/* Telemetry Top Metrics + Waveform */}
+                <div className="grid grid-cols-3 gap-2.5">
+                  <div className="rounded-[var(--radius-md)] bg-[var(--bg-surface)] border border-[var(--border-subtle)] p-3 flex flex-col justify-between">
+                    <span className="text-[11px] font-medium text-[var(--text-muted)] flex items-center gap-1">
+                      <Cpu className="h-3.5 w-3.5 text-[var(--accent-secondary)]" />
+                      Cipher
+                    </span>
+                    <div
+                      className="mt-2 flex items-end gap-1 h-7"
+                      aria-hidden="true"
+                    >
+                      {WAVEFORM_HEIGHTS.map((height, idx) => (
+                        <span
+                          key={idx}
+                          style={{
+                            height: `${height}%`,
+                            animationDelay: `${idx * 0.1}s`,
+                          }}
+                          className="w-1 rounded-full bg-[var(--accent-secondary)] animate-waveform-bar"
+                        />
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className="rounded-[var(--radius-md)] bg-[var(--bg-surface)] border border-[var(--border-subtle)] p-3">
+                    <span className="text-[11px] font-medium text-[var(--text-muted)] flex items-center gap-1">
+                      <Gauge className="h-3.5 w-3.5 text-[var(--accent-primary)]" />
+                      Local Cipher
+                    </span>
+                    <p className="mt-1.5 text-base font-bold text-[var(--accent-primary)] tabular-nums">
+                      0.04s
                     </p>
-                    <p className="text-xs text-[var(--text-secondary)] truncate">
-                      {sec.subtitle}
+                    <p className="text-[10px] text-[var(--text-muted)]">
+                      In-memory DEK
                     </p>
                   </div>
-                </CardContent>
-              </Card>
-            ))}
+
+                  <div className="rounded-[var(--radius-md)] bg-[var(--bg-surface)] border border-[var(--border-subtle)] p-3">
+                    <span className="text-[11px] font-medium text-[var(--text-muted)] flex items-center gap-1">
+                      <WifiOff className="h-3.5 w-3.5 text-[var(--status-success)]" />
+                      Offline Shell
+                    </span>
+                    <p className="mt-1.5 text-base font-bold text-[var(--status-success)] tabular-nums">
+                      100%
+                    </p>
+                    <p className="text-[10px] text-[var(--text-muted)]">
+                      Offline capable
+                    </p>
+                  </div>
+                </div>
+
+                {/* Encrypted Record Status Badges */}
+                <div className="space-y-2">
+                  <TelemetryRow
+                    filename="dossier_04.pdf"
+                    status="Encrypting locally..."
+                    badge="AES-GCM"
+                    tone="blue"
+                  />
+                  <TelemetryRow
+                    filename="proforma_record.docx"
+                    status="Verified · Fresh IV"
+                    badge="Secured"
+                    tone="success"
+                  />
+                  <TelemetryRow
+                    filename="passkey_wrap.key"
+                    status="WebAuthn PRF Ready"
+                    badge="Protected"
+                    tone="navy"
+                  />
+                </div>
+              </CardContent>
+            </Card>
           </div>
         </section>
       </main>
@@ -157,5 +298,75 @@ function CapabilityCard({
         </div>
       </CardContent>
     </Card>
+  );
+}
+
+function PipelineNode({
+  icon,
+  title,
+  subtitle,
+  highlight = false,
+}: {
+  icon: React.ReactNode;
+  title: string;
+  subtitle: string;
+  highlight?: boolean;
+}) {
+  return (
+    <div className="flex flex-col items-center text-center min-w-[78px]">
+      <span
+        className={`flex h-12 w-12 items-center justify-center rounded-[14px] border transition-shadow ${
+          highlight
+            ? "bg-[#172B4D] text-[#F5D07A] border-[#172B4D] shadow-[var(--shadow-sm)]"
+            : "bg-[var(--bg-surface)] text-[var(--accent-primary)] border-[var(--border-default)]"
+        }`}
+      >
+        {icon}
+      </span>
+      <span className="mt-2 text-[11px] font-bold text-[var(--text-primary)] leading-tight">
+        {title}
+      </span>
+      <span className="text-[10px] text-[var(--text-muted)]">{subtitle}</span>
+    </div>
+  );
+}
+
+function PipelineConnector({ delayClass = "" }: { delayClass?: string }) {
+  return (
+    <div
+      aria-hidden="true"
+      className="hidden sm:flex relative flex-1 h-0.5 bg-[var(--border-default)] items-center overflow-hidden rounded-full min-w-[20px]"
+    >
+      <span
+        className={`h-1.5 w-1.5 rounded-full bg-[var(--accent-primary)] animate-pipeline-dot ${delayClass}`}
+      />
+    </div>
+  );
+}
+
+function TelemetryRow({
+  filename,
+  status,
+  badge,
+  tone,
+}: {
+  filename: string;
+  status: string;
+  badge: string;
+  tone: "blue" | "success" | "navy";
+}) {
+  return (
+    <div className="flex items-center justify-between gap-3 rounded-[var(--radius-sm)] bg-[var(--bg-surface)] border border-[var(--border-subtle)] px-3 py-2">
+      <div className="flex items-center gap-2 min-w-0">
+        <ShieldCheck className="h-4 w-4 text-[var(--accent-primary)] shrink-0" />
+        <span className="text-xs font-semibold text-[var(--text-primary)] truncate">
+          {filename}
+        </span>
+        <span className="hidden sm:inline text-[11px] text-[var(--text-muted)] truncate">
+          · {status}
+        </span>
+      </div>
+      <Badge variant={tone}>{badge}</Badge>
+    </div>
   );
 }
