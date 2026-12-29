@@ -172,16 +172,31 @@ export function PwaProvider({ children }: { children: React.ReactNode }) {
     await registrationRef.current?.update();
   }, []);
 
-  const value: PwaContextValue = {
-    isOnline,
-    isStandalone,
-    canInstall: Boolean(deferredPrompt) && !isStandalone,
-    swStatus,
-    updateAvailable: Boolean(waitingWorker),
-    promptInstall,
-    applyUpdate,
-    checkForUpdates,
-  };
+  const canInstall = Boolean(deferredPrompt) && !isStandalone;
+  const updateAvailable = Boolean(waitingWorker);
+
+  const value = React.useMemo<PwaContextValue>(
+    () => ({
+      isOnline,
+      isStandalone,
+      canInstall,
+      swStatus,
+      updateAvailable,
+      promptInstall,
+      applyUpdate,
+      checkForUpdates,
+    }),
+    [
+      isOnline,
+      isStandalone,
+      canInstall,
+      swStatus,
+      updateAvailable,
+      promptInstall,
+      applyUpdate,
+      checkForUpdates,
+    ]
+  );
 
   return (
     <PwaContext.Provider value={value}>
