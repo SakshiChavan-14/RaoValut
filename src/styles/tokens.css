@@ -1,0 +1,66 @@
+/* RAO VAULT — "Modern Private" Design Tokens */
+
+:root {
+  /* Core Surfaces */
+  --bg-canvas: #ffffff;
+  --bg-surface: #f4f5f7;
+  --bg-surface-hover: #ebedf2;
+  --bg-surface-elevated: #ffffff;
+
+  /* Brand & Accents */
+  --accent-primary: #172b4d;
+  --accent-primary-hover: #0f1f3a;
+  --accent-primary-foreground: #ffffff;
+  --accent-secondary: #526d9a;
+  --accent-secondary-hover: #425b84;
+  --accent-tint: #eef2f8;
+  --accent-tint-strong: #dfe7f2;
+
+  /* Typography Colors */
+  --text-primary: #202938;
+  --text-secondary: #4a5568;
+  --text-muted: #667285;
+  --text-on-navy: #ffffff;
+
+  /* Borders & Dividers */
+  --border-subtle: #e3e7ee;
+  --border-default: #d2d8e3;
+  --border-focus: #526d9a;
+
+  /* Semantic Feedback */
+  --status-success: #0f766e;
+  --status-success-bg: #ecfdf5;
+  --status-success-border: #a7f3d0;
+
+  --status-warning: #b45309;
+  --status-warning-bg: #fffbeb;
+  --status-warning-border: #fde68a;
+
+  --status-danger: #b91c1c;
+  --status-danger-bg: #fef2f2;
+  --status-danger-border: #fecaca;
+
+  /* Shadows (Restrained, tactile) */
+  --shadow-xs: 0 1px 2px rgba(23, 43, 77, 0.04);
+  --shadow-sm: 0 2px 8px rgba(23, 43, 77, 0.06);
+  --shadow-sheet: 0 -8px 32px rgba(23, 43, 77, 0.12);
+  --shadow-modal: 0 20px 48px rgba(23, 43, 77, 0.16);
+
+  /* Radii */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-sheet: 24px;
+  --radius-pill: 9999px;
+
+  /* Layout & Touch Ergonomics */
+  --touch-min: 48px;
+  --topbar-height: 60px;
+  --bottomnav-height: 68px;
+  --sidebar-width: 256px;
+
+  /* Motion */
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --duration-fast: 150ms;
+  --duration-normal: 220ms;
+}
