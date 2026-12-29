@@ -1,0 +1,1000 @@
+"use client";
+
+import * as React from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import {
+  Check,
+  ChevronRight,
+  Copy,
+  Download,
+  ExternalLink,
+  FileText,
+  Folder,
+  FolderPlus,
+  FolderTree,
+  Lock,
+  Printer,
+  Search,
+  Sparkles,
+  Trash2,
+  Upload,
+} from "lucide-react";
+import { AppShell } from "@/components/layout/AppShell";
+import { QuickActionSheet, type QuickActionMode } from "@/components/layout/QuickActionSheet";
+import {
+  useVaultSession,
+  type DecryptedRecordPayload,
+} from "@/components/crypto/VaultSessionProvider";
+import { InlineUnlockCard } from "@/components/crypto/InlineUnlockCard";
+import {
+  Badge,
+  BottomSheet,
+  Button,
+  Card,
+  CardContent,
+  EmptyState,
+  ErrorState,
+  VaultCycleLoader,
+  useToast,
+} from "@/components/ui";
+import {
+  convertDocxBufferToHtml,
+  isDocxRecord,
+  isEditableRecord,
+} from "@/lib/utils/docxExport";
+import { writeEditorHandoff } from "@/lib/utils/editorHandoff";
+import {
+  ensureProformaHtml,
+  extractFormattedPlainText,
+} from "@/lib/utils/sanitizeRichHtml";
+import type { TemplateLoadResult } from "@/lib/templates/loader";
+import {
+  PROFORMA_PARTS,
+  STANDING_ORDER_SECTIONS,
+  type VaultFolder,
+  type VaultRecord,
+} from "@/types/vault";
+
+interface VaultBrowserProps {
+  templateResult: TemplateLoadResult;
+  initialFolderId?: string | null;
+  initialRecordId?: string | null;
+}
+
+export function VaultBrowser({
+  templateResult,
+  initialFolderId = null,
+  initialRecordId = null,
+}: VaultBrowserProps) {
+  const router = useRouter();
+  const { pushToast } = useToast();
+  const {
+    vaultStatus,
+    folders,
+    records,
+    dataLoading,
+    dataError,
+    refreshEncryptedData,
+    seedStandingOrderFolders,
+    decryptRecordContent,
+    deleteRecord,
+  } = useVaultSession();
+
+  const [activeFolderId, setActiveFolderId] = React.useState<string | null>(
+    initialFolderId
+  );
+  const [seedingProgress, setSeedingProgress] = React.useState<{
+    done: number;
+    total: number;
+  } | null>(null);
+
+  const [sheetOpen, setSheetOpen] = React.useState(false);
+  const [sheetMode, setSheetMode] = React.useState<QuickActionMode>("menu");
+
+  // In-app decrypted viewer state
+  const [selectedRecord, setSelectedRecord] = React.useState<VaultRecord | null>(
+    null
+  );
+  const [viewerLoading, setViewerLoading] = React.useState(false);
+  const [viewerError, setViewerError] = React.useState<string | null>(null);
+  const [decryptedPayload, setDecryptedPayload] =
+    React.useState<DecryptedRecordPayload | null>(null);
+  const [blobPreviewUrl, setBlobPreviewUrl] = React.useState<string | null>(null);
+  const blobPreviewUrlRef = React.useRef<string | null>(null);
+  const [documentHtmlPreview, setDocumentHtmlPreview] = React.useState<
+    string | null
+  >(null);
+  const [copiedPreviewText, setCopiedPreviewText] = React.useState(false);
+  const [confirmingDelete, setConfirmingDelete] = React.useState(false);
+  const [deletingRecord, setDeletingRecord] = React.useState(false);
+  const [highlightedRecordId, setHighlightedRecordId] = React.useState<
+    string | null
+  >(initialRecordId);
+  const handledInitialRecordRef = React.useRef<string | null>(null);
+
+  React.useEffect(() => {
+    if (initialFolderId) {
+      setActiveFolderId(initialFolderId);
+    }
+  }, [initialFolderId]);
+
+  React.useEffect(() => {
+    return () => {
+      if (blobPreviewUrlRef.current) {
+        URL.revokeObjectURL(blobPreviewUrlRef.current);
+      }
+    };
+  }, []);
+
+  const handleInitialize = async () => {
+    if (templateResult.status !== "ready") {
+      pushToast(
+        "Place standing-order-11.json in src/lib/templates/ to seed full hierarchy.",
+        "warning"
+      );
+      return;
+    }
+
+    setSeedingProgress({ done: 0, total: templateResult.folders.length });
+    try {
+      const count = await seedStandingOrderFolders(
+        templateResult.folders,
+        (done, total) => setSeedingProgress({ done, total })
+      );
+      pushToast(
+        `Encrypted & persisted ${count} Standing Order 11 folders to Supabase`,
+        "success"
+      );
+    } catch (err) {
+      pushToast(
+        err instanceof Error ? err.message : "Failed to initialize directory",
+        "warning"
+      );
+    } finally {
+      setSeedingProgress(null);
+    }
+  };
+
+  const openRecordViewer = React.useCallback(
+    async (record: VaultRecord) => {
+      if (blobPreviewUrlRef.current) {
+        URL.revokeObjectURL(blobPreviewUrlRef.current);
+        blobPreviewUrlRef.current = null;
+        setBlobPreviewUrl(null);
+      }
+      if (isEditableRecord(record)) {
+        router.prefetch(`/vault/editor/${encodeURIComponent(record.id)}`);
+      }
+      setHighlightedRecordId(record.id);
+      setSelectedRecord(record);
+      setDecryptedPayload(null);
+      setDocumentHtmlPreview(null);
+      setCopiedPreviewText(false);
+      setViewerError(null);
+      setConfirmingDelete(false);
+      setViewerLoading(true);
+
+      try {
+        const payload = await decryptRecordContent(record.id);
+        setDecryptedPayload(payload);
+        if (payload.kind === "document") {
+          const url = URL.createObjectURL(payload.blob);
+          blobPreviewUrlRef.current = url;
+          setBlobPreviewUrl(url);
+          if (
+            payload.mimeType.toLowerCase() === "text/html" ||
+            payload.mimeType.toLowerCase() === "text/plain"
+          ) {
+            const rawText = await payload.blob.text();
+            setDocumentHtmlPreview(ensureProformaHtml(rawText, payload.mimeType));
+          } else if (
+            isDocxRecord({ mimeType: payload.mimeType, title: payload.title })
+          ) {
+            try {
+              const converted = await convertDocxBufferToHtml(
+                await payload.blob.arrayBuffer()
+              );
+              setDocumentHtmlPreview(converted);
+            } catch {
+              // Keep raw download fallback if .docx conversion fails
+            }
+          }
+        }
+      } catch (err) {
+        setViewerError(
+          err instanceof Error ? err.message : "Unable to decrypt record."
+        );
+      } finally {
+        setViewerLoading(false);
+      }
+    },
+    [decryptRecordContent, router]
+  );
+
+  React.useEffect(() => {
+    if (!initialRecordId) {
+      handledInitialRecordRef.current = null;
+      setHighlightedRecordId(null);
+      return;
+    }
+    if (
+      vaultStatus !== "unlocked" ||
+      handledInitialRecordRef.current === initialRecordId
+    ) {
+      return;
+    }
+
+    const target = records.find((r) => r.id === initialRecordId);
+    if (!target) return;
+
+    handledInitialRecordRef.current = initialRecordId;
+    setActiveFolderId(target.folderId);
+    setHighlightedRecordId(target.id);
+    void openRecordViewer(target);
+  }, [initialRecordId, vaultStatus, records, openRecordViewer]);
+
+  const closeRecordViewer = () => {
+    if (deletingRecord) return;
+    if (blobPreviewUrlRef.current) {
+      URL.revokeObjectURL(blobPreviewUrlRef.current);
+      blobPreviewUrlRef.current = null;
+      setBlobPreviewUrl(null);
+    }
+    setSelectedRecord(null);
+    setDecryptedPayload(null);
+    setDocumentHtmlPreview(null);
+    setCopiedPreviewText(false);
+    setViewerError(null);
+    setConfirmingDelete(false);
+  };
+
+  const handleCopyPreviewText = async () => {
+    const htmlSource =
+      decryptedPayload?.kind === "proforma"
+        ? ensureProformaHtml(decryptedPayload.text, decryptedPayload.mimeType)
+        : documentHtmlPreview;
+    if (!htmlSource) return;
+
+    const plain = extractFormattedPlainText(htmlSource);
+    if (!plain) {
+      pushToast("No text content to copy.", "info");
+      return;
+    }
+
+    try {
+      await navigator.clipboard.writeText(plain);
+      setCopiedPreviewText(true);
+      pushToast("Copied clean text to clipboard", "success");
+      window.setTimeout(() => setCopiedPreviewText(false), 2000);
+    } catch {
+      pushToast("Clipboard access unavailable in this browser context.", "warning");
+    }
+  };
+
+  const handlePrepareEditorHandoff = () => {
+    if (!selectedRecord || !decryptedPayload) return;
+
+    const html =
+      decryptedPayload.kind === "proforma"
+        ? ensureProformaHtml(decryptedPayload.text, decryptedPayload.mimeType)
+        : documentHtmlPreview;
+
+    if (html === null) return;
+
+    writeEditorHandoff(selectedRecord.id, {
+      title: decryptedPayload.title,
+      html,
+      folderId: selectedRecord.folderId,
+      kind: selectedRecord.kind,
+      proformaPart:
+        decryptedPayload.kind === "proforma"
+          ? decryptedPayload.part ?? selectedRecord.proformaPart
+          : undefined,
+      mimeType: selectedRecord.mimeType,
+    });
+  };
+
+  const handleDeleteActiveRecord = async () => {
+    if (!selectedRecord) return;
+    setDeletingRecord(true);
+    try {
+      await deleteRecord(selectedRecord.id);
+      pushToast(`Deleted "${selectedRecord.title}"`, "info");
+      setDeletingRecord(false);
+      if (blobPreviewUrlRef.current) {
+        URL.revokeObjectURL(blobPreviewUrlRef.current);
+        blobPreviewUrlRef.current = null;
+        setBlobPreviewUrl(null);
+      }
+      setSelectedRecord(null);
+      setDecryptedPayload(null);
+      setDocumentHtmlPreview(null);
+      setCopiedPreviewText(false);
+      setViewerError(null);
+      setConfirmingDelete(false);
+    } catch (err) {
+      pushToast(
+        err instanceof Error ? err.message : "Delete failed",
+        "warning"
+      );
+      setDeletingRecord(false);
+    }
+  };
+
+  const breadcrumbs = React.useMemo(() => {
+    const trail: VaultFolder[] = [];
+    let current = folders.find((f) => f.id === activeFolderId) ?? null;
+    while (current) {
+      trail.unshift(current);
+      current = folders.find((f) => f.id === current?.parentId) ?? null;
+    }
+    return trail;
+  }, [folders, activeFolderId]);
+
+  const currentSubfolders = React.useMemo(() => {
+    return folders.filter((f) => f.parentId === activeFolderId);
+  }, [folders, activeFolderId]);
+
+  const currentRecords = React.useMemo(() => {
+    if (!activeFolderId) return [];
+    return records.filter((r) => r.folderId === activeFolderId);
+  }, [records, activeFolderId]);
+
+  const activeFolder = breadcrumbs[breadcrumbs.length - 1] ?? null;
+
+  return (
+    <AppShell
+      title={activeFolder ? activeFolder.name : "Vault Directory"}
+      subtitle={
+        activeFolder
+          ? `Section ${activeFolder.section} · ${currentSubfolders.length} subfolders`
+          : "Standing Order 11 · Encrypted Directory"
+      }
+      activeFolderId={activeFolderId}
+      defaultSection={activeFolder?.section ?? "I"}
+      onQuickActionInitialize={handleInitialize}
+      headerAction={
+        <Link
+          href="/search"
+          aria-label="Search folders"
+          className="hidden sm:inline-flex items-center gap-1.5 min-h-9 px-3 rounded-[var(--radius-sm)] bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-xs font-semibold text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+        >
+          <Search className="h-3.5 w-3.5" />
+          Acronym Lookup
+        </Link>
+      }
+    >
+      <div className="space-y-5">
+        {dataError && (
+          <ErrorState
+            title="Unable to sync vault data"
+            message={dataError}
+            onRetry={() => void refreshEncryptedData()}
+          />
+        )}
+
+        {templateResult.status === "invalid" && (
+          <ErrorState
+            title="Standing Order 11 template failed validation"
+            message={templateResult.error}
+          />
+        )}
+
+        {/* Vault Loading / Locked / Uninitialized States */}
+        {vaultStatus === "loading" || dataLoading ? (
+          <VaultCycleLoader
+            label={
+              vaultStatus === "loading"
+                ? "Checking vault session..."
+                : "Decrypting vault directory..."
+            }
+            sublabel="Decrypting Standing Order 11 metadata locally in memory."
+          />
+        ) : vaultStatus === "signed_out" ? (
+          <Card surface="elevated">
+            <CardContent className="p-6 text-center space-y-3">
+              <h2 className="text-base font-bold text-[var(--text-primary)]">
+                Sign in to access your vault
+              </h2>
+              <p className="text-sm text-[var(--text-secondary)]">
+                Your encrypted folders and documents are tied to your authenticated Supabase account.
+              </p>
+              <Link
+                href="/login"
+                className="inline-flex items-center justify-center min-h-11 px-5 rounded-[var(--radius-md)] bg-[var(--accent-primary)] text-white text-sm font-semibold"
+              >
+                Sign In
+              </Link>
+            </CardContent>
+          </Card>
+        ) : vaultStatus !== "unlocked" ? (
+          <div className="space-y-4">
+            {vaultStatus === "locked" ? (
+              <InlineUnlockCard />
+            ) : (
+              <Card surface="tint">
+                <CardContent className="p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                  <div className="flex items-start gap-3">
+                    <span className="flex h-10 w-10 items-center justify-center rounded-[var(--radius-md)] bg-[var(--accent-primary)] text-white shrink-0">
+                      <Lock className="h-5 w-5" />
+                    </span>
+                    <div>
+                      <p className="text-sm font-bold text-[var(--accent-primary)]">
+                        Set up your Master Passphrase
+                      </p>
+                      <p className="text-xs text-[var(--text-secondary)] mt-0.5">
+                        Create your PBKDF2 + AES-GCM Master Passphrase &amp; Recovery Key to begin.
+                      </p>
+                    </div>
+                  </div>
+                  <Link
+                    href="/security"
+                    className="inline-flex items-center justify-center min-h-11 px-5 rounded-[var(--radius-md)] bg-[var(--accent-primary)] text-white text-sm font-semibold shrink-0"
+                  >
+                    Setup Vault
+                  </Link>
+                </CardContent>
+              </Card>
+            )}
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              {STANDING_ORDER_SECTIONS.map((sec) => (
+                <Card key={sec.section} surface="muted">
+                  <CardContent className="p-4 flex items-center gap-3.5">
+                    <span className="flex h-10 w-10 items-center justify-center rounded-[var(--radius-md)] bg-[var(--accent-primary)] text-white text-sm font-bold shrink-0">
+                      {sec.section}
+                    </span>
+                    <div className="min-w-0 flex-1">
+                      <p className="text-sm font-semibold text-[var(--text-primary)]">
+                        {sec.title}
+                      </p>
+                      <p className="text-xs text-[var(--text-secondary)] truncate">
+                        {sec.subtitle}
+                      </p>
+                    </div>
+                    <Badge variant="blue">Locked</Badge>
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
+          </div>
+        ) : (
+          /* Unlocked Vault Workspace */
+          <div className="space-y-5">
+            {activeFolderId && (
+              <nav
+                aria-label="Folder breadcrumb"
+                className="flex items-center gap-1.5 overflow-x-auto pb-1 text-xs font-semibold"
+              >
+                <button
+                  type="button"
+                  onClick={() => setActiveFolderId(null)}
+                  className="px-2.5 py-1.5 rounded-[var(--radius-sm)] bg-[var(--bg-surface)] text-[var(--accent-secondary)] hover:text-[var(--accent-primary)] shrink-0 cursor-pointer"
+                >
+                  All Sections
+                </button>
+                {breadcrumbs.map((crumb, idx) => {
+                  const isLast = idx === breadcrumbs.length - 1;
+                  return (
+                    <React.Fragment key={crumb.id}>
+                      <ChevronRight className="h-3.5 w-3.5 text-[var(--text-muted)] shrink-0" />
+                      <button
+                        type="button"
+                        onClick={() => setActiveFolderId(crumb.id)}
+                        className={`px-2.5 py-1.5 rounded-[var(--radius-sm)] truncate max-w-[180px] cursor-pointer ${
+                          isLast
+                            ? "bg-[var(--accent-primary)] text-white"
+                            : "bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                        }`}
+                      >
+                        {crumb.acronym
+                          ? `${crumb.acronym} · ${crumb.name}`
+                          : crumb.name}
+                      </button>
+                    </React.Fragment>
+                  );
+                })}
+              </nav>
+            )}
+
+            {/* One-Click Seeding when User Has 0 Folders in Postgres */}
+            {folders.length === 0 && !activeFolderId ? (
+              <div className="space-y-4">
+                <Card surface="elevated">
+                  <CardContent className="p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div className="space-y-1">
+                      <div className="flex items-center gap-2">
+                        <Sparkles className="h-4 w-4 text-[var(--accent-secondary)]" />
+                        <h2 className="text-base font-bold text-[var(--text-primary)]">
+                          One-Click Directory Initialization
+                        </h2>
+                      </div>
+                      <p className="text-sm text-[var(--text-secondary)]">
+                        {seedingProgress
+                          ? `Encrypting & seeding ${seedingProgress.done} / ${seedingProgress.total} folders into PostgreSQL...`
+                          : templateResult.status === "ready"
+                            ? `Validated template v${templateResult.version} ready (${templateResult.folders.length} folders across Sections I–IV).`
+                            : "Place your validated template at src/lib/templates/standing-order-11.json to seed all four sections."}
+                      </p>
+                    </div>
+                    <div className="flex flex-col sm:flex-row gap-2 shrink-0">
+                      <Button
+                        variant="primary"
+                        onClick={handleInitialize}
+                        isLoading={Boolean(seedingProgress)}
+                        disabled={templateResult.status !== "ready"}
+                      >
+                        <FolderTree className="h-4 w-4" />
+                        Initialize Tree
+                      </Button>
+                      <Button
+                        variant="outline"
+                        onClick={() => {
+                          setSheetMode("folder");
+                          setSheetOpen(true);
+                        }}
+                      >
+                        <FolderPlus className="h-4 w-4" />
+                        Custom Folder
+                      </Button>
+                    </div>
+                  </CardContent>
+                </Card>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  {STANDING_ORDER_SECTIONS.map((sec) => (
+                    <Card key={sec.section} surface="muted">
+                      <CardContent className="p-4 flex items-center gap-3.5">
+                        <span className="flex h-11 w-11 items-center justify-center rounded-[var(--radius-md)] bg-[var(--accent-primary)] text-white text-sm font-bold shrink-0">
+                          {sec.section}
+                        </span>
+                        <div className="min-w-0 flex-1">
+                          <p className="text-sm font-semibold text-[var(--text-primary)]">
+                            {sec.title}
+                          </p>
+                          <p className="text-xs text-[var(--text-secondary)] truncate">
+                            {sec.subtitle}
+                          </p>
+                        </div>
+                        <Badge variant="neutral">Ready to Seed</Badge>
+                      </CardContent>
+                    </Card>
+                  ))}
+                </div>
+              </div>
+            ) : (
+              <div className="space-y-5">
+                {currentSubfolders.length > 0 && (
+                  <section aria-label="Folders" className="space-y-2.5">
+                    <div className="flex items-center justify-between">
+                      <h2 className="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">
+                        Folders ({currentSubfolders.length})
+                      </h2>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setSheetMode("folder");
+                          setSheetOpen(true);
+                        }}
+                        className="text-xs font-semibold text-[var(--accent-secondary)] hover:text-[var(--accent-primary)] cursor-pointer"
+                      >
+                        + Add custom folder
+                      </button>
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      {currentSubfolders.map((folder) => (
+                        <button
+                          key={folder.id}
+                          type="button"
+                          onClick={() => setActiveFolderId(folder.id)}
+                          className="text-left w-full"
+                        >
+                          <Card surface="muted" interactive>
+                            <CardContent className="p-4 flex items-center gap-3.5">
+                              <span className="flex h-11 w-11 items-center justify-center rounded-[var(--radius-md)] bg-[var(--accent-tint)] text-[var(--accent-primary)] shrink-0">
+                                <Folder className="h-5 w-5" />
+                              </span>
+                              <div className="min-w-0 flex-1">
+                                <div className="flex items-center gap-2">
+                                  <p className="text-sm font-semibold text-[var(--text-primary)] truncate">
+                                    {folder.name}
+                                  </p>
+                                  {folder.acronym && (
+                                    <Badge variant="blue">{folder.acronym}</Badge>
+                                  )}
+                                  {folder.isCustom && (
+                                    <Badge variant="navy">Custom</Badge>
+                                  )}
+                                </div>
+                                <p className="mt-0.5 text-xs text-[var(--text-muted)] tabular-nums">
+                                  Section {folder.section} · {folder.childCount}{" "}
+                                  subfolders · {folder.itemCount} items
+                                </p>
+                              </div>
+                              <ChevronRight className="h-4 w-4 text-[var(--text-muted)] shrink-0" />
+                            </CardContent>
+                          </Card>
+                        </button>
+                      ))}
+                    </div>
+                  </section>
+                )}
+
+                {activeFolderId && (
+                  <section aria-label="Encrypted records" className="space-y-3">
+                    <div className="flex items-center justify-between">
+                      <h2 className="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">
+                        Documents &amp; Proformas ({currentRecords.length})
+                      </h2>
+                      <div className="flex items-center gap-2">
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={() => {
+                            setSheetMode("upload");
+                            setSheetOpen(true);
+                          }}
+                        >
+                          <Upload className="h-3.5 w-3.5" />
+                          Upload
+                        </Button>
+                        <Button
+                          size="sm"
+                          variant="primary"
+                          onClick={() => {
+                            setSheetMode("proforma");
+                            setSheetOpen(true);
+                          }}
+                        >
+                          <FileText className="h-3.5 w-3.5" />
+                          Proforma
+                        </Button>
+                      </div>
+                    </div>
+
+                    {currentRecords.length === 0 ? (
+                      <EmptyState
+                        icon={<FileText className="h-5 w-5" />}
+                        title="No records in this folder yet"
+                        description="Upload an encrypted PDF, image, or Word document, or create a standardized Part-1 to Part-4 proforma note."
+                        action={
+                          <Button
+                            size="sm"
+                            onClick={() => {
+                              setSheetMode("menu");
+                              setSheetOpen(true);
+                            }}
+                          >
+                            Add First Record
+                          </Button>
+                        }
+                      />
+                    ) : (
+                      <div className="space-y-2.5">
+                        {currentRecords.map((rec) => {
+                          const partInfo = PROFORMA_PARTS.find(
+                            (p) => p.id === rec.proformaPart
+                          );
+                          return (
+                            <button
+                              key={rec.id}
+                              type="button"
+                              onClick={() => void openRecordViewer(rec)}
+                              className="w-full text-left"
+                            >
+                              <Card
+                                surface="elevated"
+                                interactive
+                                className={
+                                  highlightedRecordId === rec.id
+                                    ? "ring-2 ring-[var(--accent-primary)] bg-[var(--accent-tint)]/35"
+                                    : undefined
+                                }
+                              >
+                                <CardContent className="p-4 flex items-center gap-3.5">
+                                  <span className="flex h-10 w-10 items-center justify-center rounded-[var(--radius-md)] bg-[var(--accent-tint)] text-[var(--accent-primary)] shrink-0">
+                                    <FileText className="h-5 w-5" />
+                                  </span>
+                                  <div className="min-w-0 flex-1">
+                                    <p className="text-sm font-semibold text-[var(--text-primary)] truncate">
+                                      {rec.title}
+                                    </p>
+                                    <p className="text-xs text-[var(--text-muted)] tabular-nums">
+                                      {partInfo ? partInfo.label : rec.mimeType} ·{" "}
+                                      {Math.max(1, Math.round(rec.sizeBytes / 1024))}{" "}
+                                      KB
+                                    </p>
+                                  </div>
+                                  <Badge variant="success">AES-GCM</Badge>
+                                </CardContent>
+                              </Card>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    )}
+                  </section>
+                )}
+              </div>
+            )}
+          </div>
+        )}
+      </div>
+
+      <QuickActionSheet
+        open={sheetOpen}
+        onClose={() => setSheetOpen(false)}
+        initialMode={sheetMode}
+        activeFolderId={activeFolderId}
+        defaultSection={activeFolder?.section ?? "I"}
+        onInitializeDirectory={handleInitialize}
+      />
+
+      {/* In-App Decrypted Document & Proforma Viewer */}
+      <BottomSheet
+        open={Boolean(selectedRecord)}
+        onClose={closeRecordViewer}
+        title={selectedRecord?.title ?? "Record Viewer"}
+        description="Decrypted locally inside your browser session."
+        className={
+          decryptedPayload?.kind === "proforma" || documentHtmlPreview
+            ? "sm:max-w-2xl"
+            : undefined
+        }
+      >
+        {viewerLoading ? (
+          <VaultCycleLoader
+            label="Decrypting document locally..."
+            className="py-8"
+          />
+        ) : viewerError ? (
+          <ErrorState title="Decryption failed" message={viewerError} />
+        ) : decryptedPayload?.kind === "proforma" && selectedRecord ? (
+          <div className="space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              {decryptedPayload.part ? (
+                <Badge variant="blue">
+                  {PROFORMA_PARTS.find((p) => p.id === decryptedPayload.part)
+                    ?.label ?? decryptedPayload.part}
+                </Badge>
+              ) : (
+                <span />
+              )}
+              <div className="flex flex-wrap items-center gap-2">
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={handleCopyPreviewText}
+                >
+                  {copiedPreviewText ? (
+                    <>
+                      <Check className="h-3.5 w-3.5 text-[var(--status-success)]" />
+                      Copied!
+                    </>
+                  ) : (
+                    <>
+                      <Copy className="h-3.5 w-3.5" />
+                      Copy Text
+                    </>
+                  )}
+                </Button>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => window.print()}
+                >
+                  <Printer className="h-3.5 w-3.5" />
+                  Print / PDF
+                </Button>
+                <Link
+                  href={`/vault/editor/${encodeURIComponent(selectedRecord.id)}`}
+                  onClick={handlePrepareEditorHandoff}
+                  className="inline-flex items-center justify-center gap-1.5 min-h-10 px-3.5 rounded-[var(--radius-sm)] bg-[var(--accent-primary)] text-white text-sm font-semibold hover:bg-[var(--accent-primary-hover)] transition-colors"
+                >
+                  <FileText className="h-3.5 w-3.5" />
+                  Open in Word Editor
+                </Link>
+              </div>
+            </div>
+
+            <div
+              className="proforma-prose proforma-print-area rounded-[var(--radius-md)] bg-[var(--bg-surface)] border border-[var(--border-subtle)] p-4 max-h-[50dvh] overflow-y-auto"
+              dangerouslySetInnerHTML={{
+                __html: ensureProformaHtml(
+                  decryptedPayload.text,
+                  decryptedPayload.mimeType
+                ),
+              }}
+            />
+
+            <RecordDeleteActions
+              title={selectedRecord.title}
+              confirming={confirmingDelete}
+              deleting={deletingRecord}
+              onRequestDelete={() => setConfirmingDelete(true)}
+              onCancel={() => setConfirmingDelete(false)}
+              onConfirmDelete={handleDeleteActiveRecord}
+              secondaryAction={
+                <Button
+                  type="button"
+                  variant="outline"
+                  className="flex-1"
+                  onClick={closeRecordViewer}
+                >
+                  Close
+                </Button>
+              }
+            />
+          </div>
+        ) : decryptedPayload?.kind === "document" && selectedRecord ? (
+          <div className="space-y-4">
+            {isEditableRecord(selectedRecord) && (
+              <div className="flex flex-wrap items-center justify-end gap-2">
+                {documentHtmlPreview && (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={handleCopyPreviewText}
+                  >
+                    {copiedPreviewText ? (
+                      <>
+                        <Check className="h-3.5 w-3.5 text-[var(--status-success)]" />
+                        Copied!
+                      </>
+                    ) : (
+                      <>
+                        <Copy className="h-3.5 w-3.5" />
+                        Copy Text
+                      </>
+                    )}
+                  </Button>
+                )}
+                <Link
+                  href={`/vault/editor/${encodeURIComponent(selectedRecord.id)}`}
+                  onClick={handlePrepareEditorHandoff}
+                  className="inline-flex items-center justify-center gap-1.5 min-h-10 px-4 rounded-[var(--radius-sm)] bg-[var(--accent-primary)] text-white text-sm font-semibold hover:bg-[var(--accent-primary-hover)] transition-colors"
+                >
+                  <FileText className="h-4 w-4" />
+                  Open in Word Editor
+                </Link>
+              </div>
+            )}
+
+            {blobPreviewUrl && decryptedPayload.mimeType.startsWith("image/") ? (
+              <div className="rounded-[var(--radius-md)] overflow-hidden border border-[var(--border-subtle)] bg-[var(--bg-surface)]">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={blobPreviewUrl}
+                  alt={decryptedPayload.title}
+                  className="w-full max-h-[50dvh] object-contain"
+                />
+              </div>
+            ) : blobPreviewUrl &&
+              decryptedPayload.mimeType === "application/pdf" ? (
+              <div className="space-y-2.5">
+                <Button
+                  type="button"
+                  variant="secondary"
+                  fullWidth
+                  onClick={() => window.open(blobPreviewUrl, "_blank")}
+                >
+                  <ExternalLink className="h-4 w-4" />
+                  Open PDF in New Tab
+                </Button>
+                <iframe
+                  src={blobPreviewUrl}
+                  title={decryptedPayload.title}
+                  className="w-full h-[46dvh] rounded-[var(--radius-md)] border border-[var(--border-subtle)]"
+                />
+              </div>
+            ) : documentHtmlPreview ? (
+              <div
+                className="proforma-prose proforma-print-area rounded-[var(--radius-md)] bg-[var(--bg-surface)] border border-[var(--border-subtle)] p-4 max-h-[50dvh] overflow-y-auto"
+                dangerouslySetInnerHTML={{ __html: documentHtmlPreview }}
+              />
+            ) : (
+              <div className="rounded-[var(--radius-md)] bg-[var(--bg-surface)] border border-[var(--border-subtle)] p-4 text-sm text-[var(--text-secondary)]">
+                Decrypted <strong>{decryptedPayload.title}</strong> (
+                {decryptedPayload.mimeType}).{" "}
+                {isEditableRecord(selectedRecord)
+                  ? "Open in the Word Editor to view, edit, copy, or export, or download the raw file below."
+                  : "Tap Download below to open in your device viewer."}
+              </div>
+            )}
+
+            <RecordDeleteActions
+              title={selectedRecord.title}
+              confirming={confirmingDelete}
+              deleting={deletingRecord}
+              onRequestDelete={() => setConfirmingDelete(true)}
+              onCancel={() => setConfirmingDelete(false)}
+              onConfirmDelete={handleDeleteActiveRecord}
+              secondaryAction={
+                blobPreviewUrl ? (
+                  <a
+                    href={blobPreviewUrl}
+                    download={decryptedPayload.title}
+                    className="inline-flex flex-1 items-center justify-center gap-2 min-h-11 px-4 rounded-[var(--radius-md)] bg-[var(--bg-surface)] border border-[var(--border-default)] text-[var(--text-primary)] hover:bg-[var(--bg-surface-hover)] text-sm font-semibold"
+                  >
+                    <Download className="h-4 w-4" />
+                    Download File
+                  </a>
+                ) : null
+              }
+            />
+          </div>
+        ) : null}
+      </BottomSheet>
+    </AppShell>
+  );
+}
+
+function RecordDeleteActions({
+  title,
+  confirming,
+  deleting,
+  onRequestDelete,
+  onCancel,
+  onConfirmDelete,
+  secondaryAction,
+}: {
+  title: string;
+  confirming: boolean;
+  deleting: boolean;
+  onRequestDelete: () => void;
+  onCancel: () => void;
+  onConfirmDelete: () => void;
+  secondaryAction: React.ReactNode;
+}) {
+  if (confirming) {
+    return (
+      <div className="rounded-[var(--radius-md)] bg-[var(--status-danger-bg)] border border-[var(--status-danger-border)] p-3.5 space-y-2.5">
+        <p className="text-xs font-semibold text-[var(--status-danger)]">
+          Permanently delete &ldquo;{title}&rdquo;? This cannot be undone.
+        </p>
+        <div className="flex gap-2">
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            className="flex-1 bg-[var(--bg-canvas)]"
+            disabled={deleting}
+            onClick={onCancel}
+          >
+            Cancel
+          </Button>
+          <Button
+            type="button"
+            variant="danger"
+            size="sm"
+            className="flex-1"
+            isLoading={deleting}
+            onClick={onConfirmDelete}
+          >
+            Confirm Delete
+          </Button>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="flex gap-2.5">
+      <Button
+        type="button"
+        variant="danger"
+        size="sm"
+        onClick={onRequestDelete}
+      >
+        <Trash2 className="h-4 w-4" />
+        Delete
+      </Button>
+      {secondaryAction}
+    </div>
+  );
+}
