@@ -62,7 +62,7 @@ export default function HomePage() {
 
             <p className="text-base sm:text-lg text-[var(--text-secondary)] leading-relaxed max-w-xl">
               RAO VAULT organizes sensitive documents, PDFs, Word files, and
-              standardized proforma dossiers under a structured hierarchical
+              encrypted notes under a structured hierarchical
               directory—encrypted locally in your browser before anything leaves
               your device.
             </p>
@@ -107,7 +107,7 @@ export default function HomePage() {
           <CapabilityCard
             icon={<LockKeyhole className="h-5 w-5" />}
             title="Client-Side AES-GCM"
-            description="File blobs, folder titles, and proforma dossiers are encrypted with Web Crypto PBKDF2 + AES-GCM and backed by a recovery key."
+            description="File blobs, folder titles, and encrypted notes are encrypted with Web Crypto PBKDF2 + AES-GCM and backed by a recovery key."
           />
           <CapabilityCard
             icon={<Smartphone className="h-5 w-5" />}
@@ -247,7 +247,7 @@ export default function HomePage() {
                     tone="blue"
                   />
                   <TelemetryRow
-                    filename="proforma_record.docx"
+                    filename="dossier_notes.docx"
                     status="Verified · Fresh IV"
                     badge="Secured"
                     tone="success"

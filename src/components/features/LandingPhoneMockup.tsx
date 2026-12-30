@@ -35,7 +35,7 @@ const PREVIEW_FILES = [
     kind: "doc",
   },
   {
-    name: "proforma_record.docx",
+    name: "dossier_notes.docx",
     status: "Secured · AES-256-GCM",
     encrypting: false,
     kind: "doc",
