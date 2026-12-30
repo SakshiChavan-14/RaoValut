@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
   Check,
+  CheckSquare,
   ChevronRight,
   Copy,
   Download,
@@ -17,11 +18,16 @@ import {
   Printer,
   Search,
   Sparkles,
+  Square,
   Trash2,
   Upload,
 } from "lucide-react";
 import { AppShell } from "@/components/layout/AppShell";
 import { QuickActionSheet, type QuickActionMode } from "@/components/layout/QuickActionSheet";
+import {
+  RecordMultiSelectBar,
+  type MultiSelectBusyAction,
+} from "@/components/features/RecordMultiSelectBar";
 import {
   useVaultSession,
   type DecryptedRecordPayload,
@@ -48,6 +54,11 @@ import {
   ensureProformaHtml,
   extractFormattedPlainText,
 } from "@/lib/utils/sanitizeRichHtml";
+import {
+  copySelectedRecordsText,
+  getShortRecordTypeLabel,
+  shareVaultRecords,
+} from "@/lib/utils/shareRecords";
 import type { TemplateLoadResult } from "@/lib/templates/loader";
 import {
   PROFORMA_PARTS,
@@ -112,6 +123,27 @@ export function VaultBrowser({
     string | null
   >(initialRecordId);
   const handledInitialRecordRef = React.useRef<string | null>(null);
+
+  // Multi-select state inside the active folder
+  const [selectMode, setSelectMode] = React.useState(false);
+  const [selectedIds, setSelectedIds] = React.useState<Set<string>>(() => new Set());
+  const [multiActionBusy, setMultiActionBusy] =
+    React.useState<MultiSelectBusyAction>(null);
+  const [multiCopied, setMultiCopied] = React.useState(false);
+  const [multiConfirmingDelete, setMultiConfirmingDelete] = React.useState(false);
+  const [canNativeShare, setCanNativeShare] = React.useState(false);
+
+  React.useEffect(() => {
+    setCanNativeShare(
+      typeof navigator !== "undefined" && typeof navigator.share === "function"
+    );
+  }, []);
+
+  React.useEffect(() => {
+    setSelectMode(false);
+    setSelectedIds(new Set());
+    setMultiConfirmingDelete(false);
+  }, [activeFolderId]);
 
   React.useEffect(() => {
     if (initialFolderId) {
@@ -344,6 +376,143 @@ export function VaultBrowser({
     if (!activeFolderId) return [];
     return records.filter((r) => r.folderId === activeFolderId);
   }, [records, activeFolderId]);
+
+  React.useEffect(() => {
+    const validIds = new Set(currentRecords.map((r) => r.id));
+    setSelectedIds((prev) => {
+      let changed = false;
+      const next = new Set<string>();
+      for (const id of prev) {
+        if (validIds.has(id)) {
+          next.add(id);
+        } else {
+          changed = true;
+        }
+      }
+      return changed ? next : prev;
+    });
+  }, [currentRecords]);
+
+  const toggleSelectMode = () => {
+    setSelectMode((prev) => {
+      if (prev) {
+        setSelectedIds(new Set());
+        setMultiConfirmingDelete(false);
+      }
+      return !prev;
+    });
+  };
+
+  const toggleRecordSelection = (recordId: string) => {
+    setMultiConfirmingDelete(false);
+    setSelectedIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(recordId)) {
+        next.delete(recordId);
+      } else {
+        next.add(recordId);
+      }
+      return next;
+    });
+  };
+
+  const allFolderRecordsSelected =
+    currentRecords.length > 0 && selectedIds.size === currentRecords.length;
+
+  const handleSelectAllRecords = () => {
+    setMultiConfirmingDelete(false);
+    if (!selectMode) setSelectMode(true);
+    if (allFolderRecordsSelected) {
+      setSelectedIds(new Set());
+    } else {
+      setSelectedIds(new Set(currentRecords.map((r) => r.id)));
+    }
+  };
+
+  const selectedFolderRecords = React.useMemo(
+    () => currentRecords.filter((r) => selectedIds.has(r.id)),
+    [currentRecords, selectedIds]
+  );
+
+  const hasSelectedFiles = React.useMemo(
+    () => selectedFolderRecords.some((r) => r.kind === "document"),
+    [selectedFolderRecords]
+  );
+
+  const handleMultiShare = async (channel: "whatsapp" | "native") => {
+    if (selectedFolderRecords.length === 0) return;
+    setMultiActionBusy(channel === "whatsapp" ? "whatsapp" : "share");
+    try {
+      const result = await shareVaultRecords({
+        selectedRecords: selectedFolderRecords,
+        decryptRecordContent,
+        channel,
+      });
+      if (result.outcome === "downloaded" && result.message) {
+        pushToast(result.message, "info");
+      } else if (result.outcome === "empty" && result.message) {
+        pushToast(result.message, "warning");
+      }
+    } catch (err) {
+      pushToast(
+        err instanceof Error ? err.message : "Unable to share selected items.",
+        "warning"
+      );
+    } finally {
+      setMultiActionBusy(null);
+    }
+  };
+
+  const handleMultiCopy = async () => {
+    if (selectedFolderRecords.length === 0) return;
+    setMultiActionBusy("copy");
+    try {
+      const text = await copySelectedRecordsText(
+        selectedFolderRecords,
+        decryptRecordContent
+      );
+      if (!text) {
+        pushToast("No text content available to copy.", "warning");
+        return;
+      }
+      await navigator.clipboard.writeText(text);
+      setMultiCopied(true);
+      pushToast(
+        `Copied ${selectedFolderRecords.length} item${
+          selectedFolderRecords.length === 1 ? "" : "s"
+        } to clipboard`,
+        "success"
+      );
+      window.setTimeout(() => setMultiCopied(false), 2000);
+    } catch {
+      pushToast("Clipboard access unavailable in this browser context.", "warning");
+    } finally {
+      setMultiActionBusy(null);
+    }
+  };
+
+  const handleMultiConfirmDelete = async () => {
+    if (selectedIds.size === 0) return;
+    setMultiActionBusy("delete");
+    const ids = Array.from(selectedIds);
+    try {
+      await Promise.all(ids.map((id) => deleteRecord(id)));
+      pushToast(
+        `Deleted ${ids.length} encrypted item${ids.length === 1 ? "" : "s"}`,
+        "info"
+      );
+      setSelectedIds(new Set());
+      setMultiConfirmingDelete(false);
+      setSelectMode(false);
+    } catch (err) {
+      pushToast(
+        err instanceof Error ? err.message : "Failed to delete selected items.",
+        "warning"
+      );
+    } finally {
+      setMultiActionBusy(null);
+    }
+  };
 
   const activeFolder = breadcrumbs[breadcrumbs.length - 1] ?? null;
 
@@ -628,11 +797,32 @@ export function VaultBrowser({
 
                 {activeFolderId && (
                   <section aria-label="Encrypted records" className="space-y-3">
-                    <div className="flex items-center justify-between">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
                       <h2 className="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">
                         Documents &amp; Notes ({currentRecords.length})
                       </h2>
-                      <div className="flex items-center gap-2">
+                      <div className="flex flex-wrap items-center gap-2">
+                        {currentRecords.length > 0 && selectMode && (
+                          <Button
+                            type="button"
+                            size="sm"
+                            variant="outline"
+                            onClick={handleSelectAllRecords}
+                          >
+                            {allFolderRecordsSelected ? "Clear All" : "Select All"}
+                          </Button>
+                        )}
+                        {currentRecords.length > 0 && (
+                          <Button
+                            type="button"
+                            size="sm"
+                            variant={selectMode ? "primary" : "outline"}
+                            onClick={toggleSelectMode}
+                          >
+                            <CheckSquare className="h-3.5 w-3.5" />
+                            {selectMode ? "Done" : "Select"}
+                          </Button>
+                        )}
                         <Button
                           size="sm"
                           variant="outline"
@@ -676,26 +866,44 @@ export function VaultBrowser({
                     ) : (
                       <div className="space-y-2.5">
                         {currentRecords.map((rec) => {
-                          const partInfo = PROFORMA_PARTS.find(
-                            (p) => p.id === rec.proformaPart
-                          );
+                          const isChecked = selectedIds.has(rec.id);
+                          const isActiveHighlight = selectMode
+                            ? isChecked
+                            : highlightedRecordId === rec.id;
+
                           return (
                             <button
                               key={rec.id}
                               type="button"
-                              onClick={() => void openRecordViewer(rec)}
-                              className="w-full text-left"
+                              aria-pressed={selectMode ? isChecked : undefined}
+                              onClick={() => {
+                                if (selectMode) {
+                                  toggleRecordSelection(rec.id);
+                                } else {
+                                  void openRecordViewer(rec);
+                                }
+                              }}
+                              className="w-full text-left cursor-pointer"
                             >
                               <Card
                                 surface="elevated"
                                 interactive
                                 className={
-                                  highlightedRecordId === rec.id
+                                  isActiveHighlight
                                     ? "ring-2 ring-[var(--accent-primary)] bg-[var(--accent-tint)]/35"
                                     : undefined
                                 }
                               >
                                 <CardContent className="p-4 flex items-center gap-3.5">
+                                  {selectMode && (
+                                    <span className="text-[var(--accent-primary)] shrink-0">
+                                      {isChecked ? (
+                                        <CheckSquare className="h-5 w-5" />
+                                      ) : (
+                                        <Square className="h-5 w-5 text-[var(--text-muted)]" />
+                                      )}
+                                    </span>
+                                  )}
                                   <span className="flex h-10 w-10 items-center justify-center rounded-[var(--radius-md)] bg-[var(--accent-tint)] text-[var(--accent-primary)] shrink-0">
                                     <FileText className="h-5 w-5" />
                                   </span>
@@ -703,22 +911,38 @@ export function VaultBrowser({
                                     <p className="text-sm font-semibold text-[var(--text-primary)] truncate">
                                       {rec.title}
                                     </p>
-                                    <p className="text-xs text-[var(--text-muted)] tabular-nums">
-                                      {rec.kind === "proforma"
-                                        ? partInfo?.label ?? "General Note"
-                                        : rec.mimeType}{" "}
-                                      ·{" "}
+                                    <p className="text-xs text-[var(--text-muted)] tabular-nums truncate">
+                                      {getShortRecordTypeLabel(rec)} ·{" "}
                                       {Math.max(1, Math.round(rec.sizeBytes / 1024))}{" "}
                                       KB
                                     </p>
                                   </div>
-                                  <Badge variant="success">AES-GCM</Badge>
+                                  <Badge variant="success" className="shrink-0">
+                                    AES-GCM
+                                  </Badge>
                                 </CardContent>
                               </Card>
                             </button>
                           );
                         })}
                       </div>
+                    )}
+
+                    {selectMode && (
+                      <RecordMultiSelectBar
+                        selectedCount={selectedIds.size}
+                        canNativeShare={canNativeShare}
+                        hasSelectedFiles={hasSelectedFiles}
+                        confirmingDelete={multiConfirmingDelete}
+                        actionBusy={multiActionBusy}
+                        copied={multiCopied}
+                        onWhatsAppShare={() => void handleMultiShare("whatsapp")}
+                        onNativeShare={() => void handleMultiShare("native")}
+                        onCopy={() => void handleMultiCopy()}
+                        onRequestDelete={() => setMultiConfirmingDelete(true)}
+                        onCancelDelete={() => setMultiConfirmingDelete(false)}
+                        onConfirmDelete={() => void handleMultiConfirmDelete()}
+                      />
                     )}
                   </section>
                 )}

@@ -4,23 +4,22 @@ import * as React from "react";
 import Link from "next/link";
 import {
   Calendar as CalendarIcon,
-  Check,
   CheckSquare,
   ChevronLeft,
   ChevronRight,
-  Copy,
   FileText,
   FileUp,
   Lock,
-  MessageCircle,
   RotateCcw,
-  Share2,
   Square,
-  Trash2,
 } from "lucide-react";
 import { AppShell } from "@/components/layout/AppShell";
 import { useVaultSession } from "@/components/crypto/VaultSessionProvider";
 import { InlineUnlockCard } from "@/components/crypto/InlineUnlockCard";
+import {
+  RecordMultiSelectBar,
+  type MultiSelectBusyAction,
+} from "@/components/features/RecordMultiSelectBar";
 import {
   Badge,
   Button,
@@ -30,16 +29,12 @@ import {
   VaultCycleLoader,
   useToast,
 } from "@/components/ui";
+import { isEditableRecord } from "@/lib/utils/docxExport";
 import {
-  convertDocxBufferToHtml,
-  isDocxRecord,
-  isEditableRecord,
-} from "@/lib/utils/docxExport";
-import {
-  ensureProformaHtml,
-  extractFormattedPlainText,
-} from "@/lib/utils/sanitizeRichHtml";
-import { PROFORMA_PARTS, type VaultRecord } from "@/types/vault";
+  copySelectedRecordsText,
+  getShortRecordTypeLabel,
+  shareVaultRecords,
+} from "@/lib/utils/shareRecords";
 
 const WEEKDAY_LABELS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"] as const;
 
@@ -80,27 +75,6 @@ function formatDateKeyReadable(dateKey: string): string {
   }).format(date);
 }
 
-function getFriendlyTypeLabel(record: VaultRecord): string {
-  if (record.kind === "proforma") {
-    const partInfo = PROFORMA_PARTS.find((p) => p.id === record.proformaPart);
-    return partInfo ? `Note · ${partInfo.shortLabel}` : "Note";
-  }
-  const lower = record.mimeType.toLowerCase();
-  if (lower === "application/pdf") return "PDF";
-  if (
-    lower ===
-    "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
-  ) {
-    return "DOCX";
-  }
-  if (lower === "application/msword") return "DOC";
-  if (lower.startsWith("image/")) {
-    return lower.slice("image/".length).toUpperCase();
-  }
-  if (lower === "text/html" || lower === "text/plain") return "Document";
-  return "File";
-}
-
 export function CalendarTimeline() {
   const { pushToast } = useToast();
   const {
@@ -131,9 +105,7 @@ export function CalendarTimeline() {
   const [selectMode, setSelectMode] = React.useState(false);
   const [selectedIds, setSelectedIds] = React.useState<Set<string>>(() => new Set());
 
-  const [actionBusy, setActionBusy] = React.useState<
-    "whatsapp" | "share" | "copy" | "delete" | null
-  >(null);
+  const [actionBusy, setActionBusy] = React.useState<MultiSelectBusyAction>(null);
   const [copied, setCopied] = React.useState(false);
   const [confirmingDelete, setConfirmingDelete] = React.useState(false);
   const [canNativeShare, setCanNativeShare] = React.useState(false);
@@ -299,69 +271,33 @@ export function CalendarTimeline() {
     }
   };
 
-  const buildSelectedSummary = React.useCallback(async (): Promise<string> => {
-    const chosen = visibleRecords.filter((r) => selectedIds.has(r.id));
-    const blocks = await Promise.all(
-      chosen.map(async (rec) => {
-        const stamp = formatDateTimeStamp(rec.updatedAt);
-        const folder = folderById.get(rec.folderId);
-        const folderTag = folder
-          ? folder.acronym
-            ? `${folder.acronym} · ${folder.name}`
-            : folder.name
-          : "";
+  const selectedRecords = React.useMemo(
+    () => visibleRecords.filter((r) => selectedIds.has(r.id)),
+    [visibleRecords, selectedIds]
+  );
 
-        try {
-          const payload = await decryptRecordContent(rec.id);
-          let body = "";
+  const hasSelectedFiles = React.useMemo(
+    () => selectedRecords.some((r) => r.kind === "document"),
+    [selectedRecords]
+  );
 
-          if (payload.kind === "proforma") {
-            body = extractFormattedPlainText(
-              ensureProformaHtml(payload.text, payload.mimeType)
-            );
-          } else if (
-            payload.mimeType.toLowerCase() === "text/html" ||
-            payload.mimeType.toLowerCase() === "text/plain"
-          ) {
-            const rawText = await payload.blob.text();
-            body = extractFormattedPlainText(
-              ensureProformaHtml(rawText, payload.mimeType)
-            );
-          } else if (
-            isDocxRecord({ mimeType: payload.mimeType, title: payload.title })
-          ) {
-            const html = await convertDocxBufferToHtml(
-              await payload.blob.arrayBuffer()
-            );
-            body = extractFormattedPlainText(html);
-          } else {
-            body = `[Encrypted Attachment: ${payload.mimeType}]`;
-          }
-
-          const headerLines = [
-            `*${payload.title}*`,
-            `${stamp}${folderTag ? ` · ${folderTag}` : ""}`,
-          ];
-          return body ? `${headerLines.join("\n")}\n\n${body}` : headerLines.join("\n");
-        } catch {
-          return `*${rec.title}*\n${stamp}\n[Unable to decrypt content]`;
-        }
-      })
-    );
-
-    return blocks.join("\n\n---\n\n");
-  }, [visibleRecords, selectedIds, folderById, decryptRecordContent]);
-
-  const handleWhatsAppShare = async () => {
-    if (selectedIds.size === 0) return;
-    setActionBusy("whatsapp");
+  const handleShare = async (channel: "whatsapp" | "native") => {
+    if (selectedRecords.length === 0) return;
+    setActionBusy(channel === "whatsapp" ? "whatsapp" : "share");
     try {
-      const summary = await buildSelectedSummary();
-      const url = `https://wa.me/?text=${encodeURIComponent(summary)}`;
-      window.open(url, "_blank", "noopener,noreferrer");
+      const result = await shareVaultRecords({
+        selectedRecords,
+        decryptRecordContent,
+        channel,
+      });
+      if (result.outcome === "downloaded" && result.message) {
+        pushToast(result.message, "info");
+      } else if (result.outcome === "empty" && result.message) {
+        pushToast(result.message, "warning");
+      }
     } catch (err) {
       pushToast(
-        err instanceof Error ? err.message : "Unable to prepare WhatsApp share.",
+        err instanceof Error ? err.message : "Unable to share selected items.",
         "warning"
       );
     } finally {
@@ -369,32 +305,24 @@ export function CalendarTimeline() {
     }
   };
 
-  const handleNativeShare = async () => {
-    if (selectedIds.size === 0 || !canNativeShare) return;
-    setActionBusy("share");
-    try {
-      const summary = await buildSelectedSummary();
-      await navigator.share({
-        title: "RAO VAULT Encrypted Notes",
-        text: summary,
-      });
-    } catch (err) {
-      if (err instanceof Error && err.name === "AbortError") return;
-      pushToast("Share cancelled or unavailable.", "info");
-    } finally {
-      setActionBusy(null);
-    }
-  };
-
   const handleCopySelected = async () => {
-    if (selectedIds.size === 0) return;
+    if (selectedRecords.length === 0) return;
     setActionBusy("copy");
     try {
-      const summary = await buildSelectedSummary();
-      await navigator.clipboard.writeText(summary);
+      const text = await copySelectedRecordsText(
+        selectedRecords,
+        decryptRecordContent
+      );
+      if (!text) {
+        pushToast("No text content available to copy.", "warning");
+        return;
+      }
+      await navigator.clipboard.writeText(text);
       setCopied(true);
       pushToast(
-        `Copied ${selectedIds.size} item${selectedIds.size === 1 ? "" : "s"} to clipboard`,
+        `Copied ${selectedRecords.length} item${
+          selectedRecords.length === 1 ? "" : "s"
+        } to clipboard`,
         "success"
       );
       window.setTimeout(() => setCopied(false), 2000);
@@ -661,7 +589,7 @@ export function CalendarTimeline() {
                 {visibleRecords.map((rec) => {
                   const parentFolder = folderById.get(rec.folderId);
                   const isChecked = selectedIds.has(rec.id);
-                  const typeLabel = getFriendlyTypeLabel(rec);
+                  const typeLabel = getShortRecordTypeLabel(rec);
                   const targetHref = isEditableRecord(rec)
                     ? `/vault/editor/${encodeURIComponent(rec.id)}`
                     : `/vault?folder=${encodeURIComponent(
@@ -748,112 +676,21 @@ export function CalendarTimeline() {
             )}
 
             {/* Sticky Multi-Select Action Bar */}
-            {selectMode && selectedIds.size > 0 && (
-              <div
-                role="region"
-                aria-label="Selected items actions"
-                className="sticky bottom-[calc(var(--bottomnav-height)+env(safe-area-inset-bottom,0px)+10px)] md:bottom-4 z-20 rounded-[var(--radius-lg)] bg-[#172B4D] text-white p-3.5 shadow-[var(--shadow-modal)] border border-white/15 animate-sheet-up"
-              >
-                {confirmingDelete ? (
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-                    <p className="text-xs font-semibold text-white">
-                      Permanently delete {selectedIds.size} selected encrypted{" "}
-                      {selectedIds.size === 1 ? "item" : "items"}?
-                    </p>
-                    <div className="flex items-center gap-2">
-                      <Button
-                        type="button"
-                        size="sm"
-                        variant="outline"
-                        disabled={actionBusy === "delete"}
-                        onClick={() => setConfirmingDelete(false)}
-                        className="bg-white/10 text-white border-white/25 hover:bg-white/20 flex-1 sm:flex-initial"
-                      >
-                        Cancel
-                      </Button>
-                      <Button
-                        type="button"
-                        size="sm"
-                        variant="danger"
-                        isLoading={actionBusy === "delete"}
-                        onClick={() => void handleConfirmDeleteSelected()}
-                        className="flex-1 sm:flex-initial"
-                      >
-                        Confirm Delete
-                      </Button>
-                    </div>
-                  </div>
-                ) : (
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="text-xs font-bold tracking-wide px-1 tabular-nums">
-                      {selectedIds.size} selected
-                    </span>
-
-                    <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
-                      <Button
-                        type="button"
-                        size="sm"
-                        variant="secondary"
-                        isLoading={actionBusy === "whatsapp"}
-                        disabled={Boolean(actionBusy)}
-                        onClick={() => void handleWhatsAppShare()}
-                        className="bg-[#25D366] text-[#0B2B17] hover:bg-[#22C35E]"
-                      >
-                        <MessageCircle className="h-3.5 w-3.5" />
-                        WhatsApp
-                      </Button>
-
-                      {canNativeShare && (
-                        <Button
-                          type="button"
-                          size="sm"
-                          variant="outline"
-                          isLoading={actionBusy === "share"}
-                          disabled={Boolean(actionBusy)}
-                          onClick={() => void handleNativeShare()}
-                          className="bg-white/10 text-white border-white/20 hover:bg-white/20"
-                        >
-                          <Share2 className="h-3.5 w-3.5" />
-                          More Apps
-                        </Button>
-                      )}
-
-                      <Button
-                        type="button"
-                        size="sm"
-                        variant="outline"
-                        isLoading={actionBusy === "copy"}
-                        disabled={Boolean(actionBusy)}
-                        onClick={() => void handleCopySelected()}
-                        className="bg-white text-[var(--accent-primary)] border-white hover:bg-white/90"
-                      >
-                        {copied ? (
-                          <>
-                            <Check className="h-3.5 w-3.5 text-[var(--status-success)]" />
-                            Copied!
-                          </>
-                        ) : (
-                          <>
-                            <Copy className="h-3.5 w-3.5" />
-                            Copy
-                          </>
-                        )}
-                      </Button>
-
-                      <Button
-                        type="button"
-                        size="sm"
-                        variant="danger"
-                        disabled={Boolean(actionBusy)}
-                        onClick={() => setConfirmingDelete(true)}
-                      >
-                        <Trash2 className="h-3.5 w-3.5" />
-                        Delete
-                      </Button>
-                    </div>
-                  </div>
-                )}
-              </div>
+            {selectMode && (
+              <RecordMultiSelectBar
+                selectedCount={selectedIds.size}
+                canNativeShare={canNativeShare}
+                hasSelectedFiles={hasSelectedFiles}
+                confirmingDelete={confirmingDelete}
+                actionBusy={actionBusy}
+                copied={copied}
+                onWhatsAppShare={() => void handleShare("whatsapp")}
+                onNativeShare={() => void handleShare("native")}
+                onCopy={() => void handleCopySelected()}
+                onRequestDelete={() => setConfirmingDelete(true)}
+                onCancelDelete={() => setConfirmingDelete(false)}
+                onConfirmDelete={() => void handleConfirmDeleteSelected()}
+              />
             )}
           </>
         )}
