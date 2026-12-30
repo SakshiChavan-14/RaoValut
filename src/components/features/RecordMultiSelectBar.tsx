@@ -1,10 +1,23 @@
 "use client";
 
 import * as React from "react";
-import { Check, Copy, MessageCircle, Share2, Trash2 } from "lucide-react";
+import {
+  CalendarClock,
+  Check,
+  Copy,
+  MessageCircle,
+  Share2,
+  Trash2,
+} from "lucide-react";
 import { Button } from "@/components/ui";
 
-export type MultiSelectBusyAction = "whatsapp" | "share" | "copy" | "delete" | null;
+export type MultiSelectBusyAction =
+  | "whatsapp"
+  | "share"
+  | "copy"
+  | "move"
+  | "delete"
+  | null;
 
 export interface RecordMultiSelectBarProps {
   selectedCount: number;
@@ -16,6 +29,7 @@ export interface RecordMultiSelectBarProps {
   onWhatsAppShare: () => void;
   onNativeShare: () => void;
   onCopy: () => void;
+  onMoveDate?: () => void;
   onRequestDelete: () => void;
   onCancelDelete: () => void;
   onConfirmDelete: () => void;
@@ -35,6 +49,7 @@ export function RecordMultiSelectBar({
   onWhatsAppShare,
   onNativeShare,
   onCopy,
+  onMoveDate,
   onRequestDelete,
   onCancelDelete,
   onConfirmDelete,
@@ -133,6 +148,21 @@ export function RecordMultiSelectBar({
                 </>
               )}
             </Button>
+
+            {onMoveDate && (
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                isLoading={actionBusy === "move"}
+                disabled={Boolean(actionBusy)}
+                onClick={onMoveDate}
+                className="bg-white/10 text-white border-white/25 hover:bg-white/20"
+              >
+                <CalendarClock className="h-3.5 w-3.5" />
+                Move Date
+              </Button>
+            )}
 
             <Button
               type="button"

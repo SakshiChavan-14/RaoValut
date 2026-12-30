@@ -31,6 +31,7 @@ import {
 } from "@/lib/crypto/passkey";
 import { clearAllEditorHandoffs } from "@/lib/utils/editorHandoff";
 import { clearCachedUserAvatar } from "@/lib/utils/profile";
+import { buildIsoForDateKey, isValidDateKey } from "@/lib/utils/calendarDate";
 import type {
   ProformaPart,
   SectionRoman,
@@ -101,6 +102,7 @@ interface VaultSessionContextValue {
     folderId: string;
     file: File;
     title?: string;
+    targetDateKey?: string | null;
   }) => Promise<VaultRecord>;
   createEncryptedProforma: (input: {
     folderId: string;
@@ -108,7 +110,12 @@ interface VaultSessionContextValue {
     part?: ProformaPart | null;
     content: string;
     mimeType?: string;
+    targetDateKey?: string | null;
   }) => Promise<VaultRecord>;
+  moveRecordsToDate: (
+    recordIds: string[],
+    targetDateKey: string
+  ) => Promise<void>;
   updateEncryptedRecordDocument: (input: {
     recordId: string;
     title: string;
@@ -852,6 +859,7 @@ export function VaultSessionProvider({
       folderId: string;
       file: File;
       title?: string;
+      targetDateKey?: string | null;
     }): Promise<VaultRecord> => {
       if (!user || !dek) {
         throw new Error("Unlock your vault before uploading files.");
@@ -864,6 +872,10 @@ export function VaultSessionProvider({
       const recordId = crypto.randomUUID();
       const storagePath = `${user.id}/${recordId}.enc`;
       const displayTitle = input.title?.trim() || input.file.name;
+      const scheduledCreatedAt =
+        input.targetDateKey && isValidDateKey(input.targetDateKey)
+          ? buildIsoForDateKey(input.targetDateKey)
+          : undefined;
 
       const plainBuffer = await input.file.arrayBuffer();
       const { encryptedBlob, iv: fileIv } = await encryptBuffer(dek, plainBuffer);
@@ -892,6 +904,7 @@ export function VaultSessionProvider({
           file_iv: fileIv,
           mime_type: input.file.type || "application/octet-stream",
           size_bytes: input.file.size,
+          ...(scheduledCreatedAt ? { created_at: scheduledCreatedAt } : {}),
         })
         .select("*")
         .single();
@@ -926,6 +939,7 @@ export function VaultSessionProvider({
       part?: ProformaPart | null;
       content: string;
       mimeType?: string;
+      targetDateKey?: string | null;
     }): Promise<VaultRecord> => {
       if (!user || !dek) {
         throw new Error("Unlock your vault before creating notes.");
@@ -936,6 +950,10 @@ export function VaultSessionProvider({
       const bodyEnc = await encryptString(dek, input.content);
       const mimeType = input.mimeType ?? "text/html";
       const partValue = input.part ?? null;
+      const scheduledCreatedAt =
+        input.targetDateKey && isValidDateKey(input.targetDateKey)
+          ? buildIsoForDateKey(input.targetDateKey)
+          : undefined;
 
       const { data, error } = await supabase
         .from("vault_records")
@@ -951,6 +969,7 @@ export function VaultSessionProvider({
           body_iv: bodyEnc.iv,
           mime_type: mimeType,
           size_bytes: new TextEncoder().encode(input.content).byteLength,
+          ...(scheduledCreatedAt ? { created_at: scheduledCreatedAt } : {}),
         })
         .select("*")
         .single();
@@ -1262,6 +1281,48 @@ export function VaultSessionProvider({
     [user, rawRecords]
   );
 
+  const moveRecordsToDate = React.useCallback(
+    async (recordIds: string[], targetDateKey: string) => {
+      if (!user) {
+        throw new Error("Sign in to move encrypted items.");
+      }
+      if (recordIds.length === 0) return;
+      if (!isValidDateKey(targetDateKey)) {
+        throw new Error("Select a valid target calendar date.");
+      }
+
+      const supabase = createClient();
+      const rawMap = new Map(rawRecords.map((r) => [r.id, r]));
+      const updatesById = new Map<string, string>();
+
+      await Promise.all(
+        recordIds.map(async (recordId) => {
+          const existing = rawMap.get(recordId);
+          const nextCreatedAt = buildIsoForDateKey(
+            targetDateKey,
+            existing?.created_at
+          );
+          const { error } = await supabase
+            .from("vault_records")
+            .update({ created_at: nextCreatedAt })
+            .eq("id", recordId)
+            .eq("user_id", user.id);
+
+          if (error) throw error;
+          updatesById.set(recordId, nextCreatedAt);
+        })
+      );
+
+      setRawRecords((prev) =>
+        prev.map((row) => {
+          const nextCreated = updatesById.get(row.id);
+          return nextCreated ? { ...row, created_at: nextCreated } : row;
+        })
+      );
+    },
+    [user, rawRecords]
+  );
+
   const hasPasskeyEnrolled = Boolean(keyring?.passkey_credential_id);
   const rawFolderCount = rawFolders.length;
 
@@ -1294,6 +1355,7 @@ export function VaultSessionProvider({
       uploadEncryptedDocument,
       createEncryptedProforma,
       updateEncryptedRecordDocument,
+      moveRecordsToDate,
       decryptRecordContent,
       decryptSingleRecordDirect,
       deleteRecord,
@@ -1326,6 +1388,7 @@ export function VaultSessionProvider({
       uploadEncryptedDocument,
       createEncryptedProforma,
       updateEncryptedRecordDocument,
+      moveRecordsToDate,
       decryptRecordContent,
       decryptSingleRecordDirect,
       deleteRecord,
