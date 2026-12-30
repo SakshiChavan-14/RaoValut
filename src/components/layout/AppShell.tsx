@@ -70,9 +70,9 @@ export function AppShell({
   }, []);
 
   return (
-    <div className="min-h-dvh bg-[var(--bg-canvas)] text-[var(--text-primary)] flex">
+    <div className="min-h-dvh bg-slate-50/80 text-[var(--text-primary)] flex">
       {/* Desktop / Tablet Persistent Sidebar */}
-      <aside className="hidden md:flex md:flex-col md:w-64 md:fixed md:inset-y-0 md:left-0 border-r border-[var(--border-subtle)] bg-[var(--bg-surface)]/70 px-4 py-5">
+      <aside className="hidden md:flex md:flex-col md:w-64 md:fixed md:inset-y-0 md:left-0 border-r border-slate-200/80 bg-white/95 px-4 py-5">
         <Link href="/vault" className="px-2 mb-6 inline-block">
           <BrandMark />
         </Link>
@@ -131,7 +131,7 @@ export function AppShell({
       {/* Main Content Column */}
       <div className="flex-1 flex flex-col min-w-0 md:pl-64">
         {/* Sticky Mobile-First Top Bar */}
-        <header className="sticky top-0 z-30 pt-safe bg-[var(--bg-canvas)]/95 backdrop-blur-md border-b border-[var(--border-subtle)]">
+        <header className="sticky top-0 z-30 pt-safe bg-white/95 backdrop-blur-md border-b border-slate-200/80 shadow-[0_1px_3px_rgba(15,23,42,0.03)]">
           <div className="mx-auto max-w-5xl h-[var(--topbar-height)] px-4 sm:px-6 flex items-center justify-between gap-3">
             <div className="flex items-center gap-3 min-w-0">
               <Link href="/vault" className="md:hidden shrink-0" aria-label="RAO VAULT Home">
@@ -149,7 +149,7 @@ export function AppShell({
 
             <div className="flex items-center gap-2 shrink-0">
               {headerAction}
-              <Link href="/security" className="md:hidden">
+              <Link href="/security" className="md:hidden active:scale-95 transition-transform">
                 <Badge variant={isVaultUnlocked ? "success" : "blue"}>
                   {isVaultUnlocked ? "Unlocked" : "Locked"}
                 </Badge>
@@ -159,7 +159,7 @@ export function AppShell({
                 size="icon"
                 onClick={() => openActions("menu")}
                 aria-label="Create or upload"
-                className="md:hidden h-10 w-10 min-h-10 min-w-10 rounded-full"
+                className="md:hidden h-10 w-10 min-h-10 min-w-10 rounded-full active:scale-95 transition-transform"
               >
                 <Plus className="h-5 w-5" />
               </Button>
@@ -168,7 +168,7 @@ export function AppShell({
         </header>
 
         {/* Main Workspace */}
-        <main className="flex-1 mx-auto w-full max-w-5xl px-4 sm:px-6 py-5 pb-bottom-nav md:pb-10">
+        <main className="flex-1 mx-auto w-full max-w-5xl px-4 sm:px-6 py-5 pb-24 md:pb-10">
           {children}
         </main>
       </div>
@@ -176,9 +176,9 @@ export function AppShell({
       {/* Android-First Persistent Bottom Navigation (< 768px) */}
       <nav
         aria-label="Mobile bottom navigation"
-        className="md:hidden fixed bottom-0 inset-x-0 z-30 pb-safe bg-[var(--bg-canvas)]/95 backdrop-blur-md border-t border-[var(--border-subtle)] shadow-[var(--shadow-xs)]"
+        className="md:hidden fixed bottom-0 inset-x-0 z-30 pb-safe bg-white/95 backdrop-blur-md border-t border-slate-200/80 shadow-[0_-1px_10px_rgba(15,23,42,0.04)]"
       >
-        <div className="grid grid-cols-5 h-[var(--bottomnav-height)] px-1">
+        <div className="grid grid-cols-5 h-[var(--bottomnav-height)] px-1.5">
           {NAV_ITEMS.map((item) => {
             const Icon = item.icon;
             const active =
@@ -188,7 +188,7 @@ export function AppShell({
                 key={item.href}
                 href={item.href}
                 className={cn(
-                  "flex flex-col items-center justify-center gap-1 min-h-12 rounded-[var(--radius-md)] transition-colors",
+                  "flex flex-col items-center justify-center gap-1 min-h-12 rounded-2xl active:scale-95 transition-all",
                   active
                     ? "text-[var(--accent-primary)]"
                     : "text-[var(--text-muted)] hover:text-[var(--text-primary)]"

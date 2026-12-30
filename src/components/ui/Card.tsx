@@ -9,9 +9,10 @@ export interface CardProps extends React.HTMLAttributes<HTMLDivElement> {
 }
 
 const surfaceClasses: Record<CardSurface, string> = {
-  muted: "bg-[var(--bg-surface)] border border-[var(--border-subtle)]",
+  muted:
+    "bg-white/85 border border-slate-200/80 shadow-[0_1px_2px_rgba(15,23,42,0.02)]",
   elevated:
-    "bg-[var(--bg-surface-elevated)] border border-[var(--border-subtle)] shadow-[var(--shadow-xs)]",
+    "bg-[var(--bg-surface-elevated)] border border-slate-200/80 shadow-[0_1px_3px_rgba(15,23,42,0.04)]",
   tint: "bg-[var(--accent-tint)] border border-[var(--accent-tint-strong)]",
 };
 
@@ -24,10 +25,10 @@ export function Card({
   return (
     <div
       className={cn(
-        "rounded-[var(--radius-lg)] transition-colors duration-[var(--duration-fast)] ease-[var(--ease-standard)]",
+        "rounded-2xl transition-all duration-[var(--duration-fast)] ease-[var(--ease-standard)]",
         surfaceClasses[surface],
         interactive &&
-          "cursor-pointer hover:bg-[var(--bg-surface-hover)] active:scale-[0.992]",
+          "cursor-pointer hover:bg-slate-50/90 active:scale-[0.99]",
         className
       )}
       {...props}
