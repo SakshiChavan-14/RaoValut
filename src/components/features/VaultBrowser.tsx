@@ -63,6 +63,7 @@ import {
 import {
   getTimeBasedGreeting,
   getUserProfileInfo,
+  useUserAvatarUrl,
 } from "@/lib/utils/profile";
 import type { TemplateLoadResult } from "@/lib/templates/loader";
 import {
@@ -103,6 +104,7 @@ export function VaultBrowser({
     setGreeting(getTimeBasedGreeting());
   }, []);
   const profile = React.useMemo(() => getUserProfileInfo(user), [user]);
+  const avatarUrl = useUserAvatarUrl(user);
 
   const [activeFolderId, setActiveFolderId] = React.useState<string | null>(
     initialFolderId
@@ -661,10 +663,10 @@ export function VaultBrowser({
                       aria-label="Edit user profile in Settings"
                       className="h-14 w-14 rounded-full overflow-hidden border-2 border-[#D4AF37]/70 bg-white/10 text-white flex items-center justify-center text-base font-bold shrink-0 hover:scale-[1.03] transition-transform"
                     >
-                      {profile.avatarUrl ? (
+                      {avatarUrl ? (
                         // eslint-disable-next-line @next/next/no-img-element
                         <img
-                          src={profile.avatarUrl}
+                          src={avatarUrl}
                           alt={profile.displayName}
                           className="h-full w-full object-cover"
                         />

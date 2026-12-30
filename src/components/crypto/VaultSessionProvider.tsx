@@ -30,6 +30,7 @@ import {
   unlockVaultWithPasskey,
 } from "@/lib/crypto/passkey";
 import { clearAllEditorHandoffs } from "@/lib/utils/editorHandoff";
+import { clearCachedUserAvatar } from "@/lib/utils/profile";
 import type {
   ProformaPart,
   SectionRoman,
@@ -146,6 +147,23 @@ export function VaultSessionProvider({
   const [records, setRecords] = React.useState<VaultRecord[]>([]);
   const [dataLoading, setDataLoading] = React.useState(false);
   const [dataError, setDataError] = React.useState<string | null>(null);
+  const cleanedLegacyAvatarUserIdRef = React.useRef<string | null>(null);
+
+  const stripLegacyAvatarDataUrl = React.useCallback((activeUser: User | null) => {
+    if (!activeUser || !hasSupabaseEnv()) return;
+    const meta = activeUser.user_metadata as Record<string, unknown> | undefined;
+    if (!meta || meta.avatar_data_url === undefined || meta.avatar_data_url === null) {
+      return;
+    }
+    if (cleanedLegacyAvatarUserIdRef.current === activeUser.id) {
+      return;
+    }
+    cleanedLegacyAvatarUserIdRef.current = activeUser.id;
+    const supabase = createClient();
+    void supabase.auth.updateUser({
+      data: { avatar_data_url: null },
+    });
+  }, []);
   const [passkeySupported, setPasskeySupported] = React.useState(false);
 
   React.useEffect(() => {
@@ -220,6 +238,7 @@ export function VaultSessionProvider({
         setUser(currentUser);
         setAuthLoading(false);
         if (currentUser) {
+          stripLegacyAvatarDataUrl(currentUser);
           void loadKeyringAndRawData(currentUser);
         } else {
           setVaultStatus("signed_out");
@@ -246,8 +265,11 @@ export function VaultSessionProvider({
         setFolders([]);
         setRecords([]);
         setVaultStatus("signed_out");
-      } else if (event !== "USER_UPDATED") {
-        void loadKeyringAndRawData(nextUser);
+      } else {
+        stripLegacyAvatarDataUrl(nextUser);
+        if (event !== "USER_UPDATED") {
+          void loadKeyringAndRawData(nextUser);
+        }
       }
     });
 
@@ -255,7 +277,7 @@ export function VaultSessionProvider({
       mounted = false;
       subscription.unsubscribe();
     };
-  }, [loadKeyringAndRawData]);
+  }, [loadKeyringAndRawData, stripLegacyAvatarDataUrl]);
 
   // Decrypt metadata in memory whenever DEK or raw rows update
   React.useEffect(() => {
@@ -649,6 +671,7 @@ export function VaultSessionProvider({
   const signOut = React.useCallback(async () => {
     if (!hasSupabaseEnv()) return;
     clearAllEditorHandoffs();
+    clearCachedUserAvatar();
     const supabase = createClient();
     await supabase.auth.signOut();
     setDek(null);
