@@ -68,10 +68,10 @@ const HIGHLIGHT_SWATCHES = [
 ] as const;
 
 export function ProformaRichEditor({
-  label = "Structured Document",
+  label = "Note Content",
   value,
   onChange,
-  placeholder = "Start typing formatted dossier notes...",
+  placeholder = "Start typing your encrypted note...",
   error,
   disabled = false,
   editorKey = "default",

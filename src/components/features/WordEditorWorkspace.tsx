@@ -78,7 +78,7 @@ export function WordEditorWorkspace({ recordId }: WordEditorWorkspaceProps) {
   const [retryNonce, setRetryNonce] = React.useState(0);
 
   const [title, setTitle] = React.useState("");
-  const [part, setPart] = React.useState<ProformaPart>("part-1-background");
+  const [part, setPart] = React.useState<ProformaPart | null>(null);
   const [content, setContent] = React.useState("");
   const [editorSeq, setEditorSeq] = React.useState(0);
   const [dirty, setDirty] = React.useState(false);
@@ -191,7 +191,7 @@ export function WordEditorWorkspace({ recordId }: WordEditorWorkspaceProps) {
 
         if (payload.kind === "proforma") {
           setTitle(payload.title);
-          setPart(payload.part ?? record.proformaPart ?? "part-1-background");
+          setPart(payload.part ?? record.proformaPart ?? null);
           setContent(ensureProformaHtml(payload.text, payload.mimeType));
         } else if (
           payload.mimeType.toLowerCase() === "text/html" ||
@@ -575,7 +575,7 @@ export function WordEditorWorkspace({ recordId }: WordEditorWorkspaceProps) {
                 </h1>
                 <p className="text-sm text-[var(--text-secondary)]">
                   <strong>{title || "Document"}</strong> ({docMeta.mimeType}) is not
-                  a Proforma note or `.docx` / HTML document. Open it from the
+                  an editable note or `.docx` / HTML document. Open it from the
                   folder viewer to preview or download.
                 </p>
                 <Link
@@ -607,6 +607,9 @@ export function WordEditorWorkspace({ recordId }: WordEditorWorkspaceProps) {
 
               {docMeta.kind === "proforma" && (
                 <div className="flex flex-wrap items-center gap-1.5">
+                  <span className="text-xs font-medium text-[var(--text-muted)] mr-1">
+                    Note Section (Optional):
+                  </span>
                   {PROFORMA_PARTS.map((p) => {
                     const active = part === p.id;
                     return (
@@ -615,7 +618,7 @@ export function WordEditorWorkspace({ recordId }: WordEditorWorkspaceProps) {
                         type="button"
                         disabled={saving}
                         onClick={() => {
-                          setPart(p.id);
+                          setPart(active ? null : p.id);
                           setDirty(true);
                         }}
                         className={`min-h-8 px-2.5 rounded-full text-xs font-semibold transition-colors cursor-pointer ${
@@ -634,7 +637,7 @@ export function WordEditorWorkspace({ recordId }: WordEditorWorkspaceProps) {
 
             <ProformaRichEditor
               variant="page"
-              label="Word Document Body"
+              label="Note Content"
               value={content}
               onChange={(nextHtml) => {
                 setContent(nextHtml);
@@ -653,7 +656,7 @@ export function WordEditorWorkspace({ recordId }: WordEditorWorkspaceProps) {
                     {parentFolder
                       ? `Section ${parentFolder.section} · ${parentFolder.name}`
                       : "RAO VAULT Encrypted Document"}
-                    {docMeta.kind === "proforma"
+                    {docMeta.kind === "proforma" && part
                       ? ` · ${PROFORMA_PARTS.find((p) => p.id === part)?.label ?? part}`
                       : ""}
                   </p>
