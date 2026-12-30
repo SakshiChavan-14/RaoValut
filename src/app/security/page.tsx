@@ -8,9 +8,11 @@ import {
   Fingerprint,
   KeyRound,
   Lock,
+  RefreshCw,
   RotateCcw,
   ShieldAlert,
   ShieldCheck,
+  Trash2,
   Unlock,
 } from "lucide-react";
 import { AppShell } from "@/components/layout/AppShell";
@@ -38,6 +40,8 @@ export default function SecurityPage() {
     setupVault,
     unlockWithPassphrase,
     recoverWithKey,
+    rotatePassphraseFromUnlockedDek,
+    resetVaultCompletely,
     enrollPasskey,
     unlockWithPasskey,
     lockVault,
@@ -53,6 +57,15 @@ export default function SecurityPage() {
   const [recoveryInput, setRecoveryInput] = React.useState("");
   const [newPassphrase, setNewPassphrase] = React.useState("");
   const [recoveryError, setRecoveryError] = React.useState<string | null>(null);
+
+  const [rotatePassphrase, setRotatePassphrase] = React.useState("");
+  const [rotateConfirmPassphrase, setRotateConfirmPassphrase] = React.useState("");
+  const [regenerateRecovery, setRegenerateRecovery] = React.useState(false);
+  const [rotateError, setRotateError] = React.useState<string | null>(null);
+
+  const [showResetVault, setShowResetVault] = React.useState(false);
+  const [resetConfirmText, setResetConfirmText] = React.useState("");
+  const [resetError, setResetError] = React.useState<string | null>(null);
 
   const handleSetup = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -127,6 +140,81 @@ export default function SecurityPage() {
     } catch (err) {
       setRecoveryError(
         err instanceof Error ? err.message : "Recovery failed. Verify your key."
+      );
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleRotatePassphrase = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setRotateError(null);
+
+    const parsed = passphraseSchema.safeParse({ passphrase: rotatePassphrase });
+    if (!parsed.success) {
+      setRotateError(parsed.error.issues[0]?.message ?? "Invalid passphrase.");
+      return;
+    }
+    if (rotatePassphrase !== rotateConfirmPassphrase) {
+      setRotateError("New master passphrases do not match.");
+      return;
+    }
+
+    setBusy(true);
+    try {
+      const nextRecovery = await rotatePassphraseFromUnlockedDek(
+        rotatePassphrase,
+        regenerateRecovery
+      );
+      setRotatePassphrase("");
+      setRotateConfirmPassphrase("");
+      setRegenerateRecovery(false);
+      if (nextRecovery) {
+        setGeneratedRecoveryKey(nextRecovery);
+        pushToast(
+          "Master Passphrase & Recovery Key updated! Save your new key now.",
+          "success"
+        );
+      } else {
+        pushToast(
+          "Master Passphrase updated without altering encrypted records.",
+          "success"
+        );
+      }
+    } catch (err) {
+      setRotateError(
+        err instanceof Error
+          ? err.message
+          : "Unable to update Master Passphrase."
+      );
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleResetVault = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setResetError(null);
+
+    if (resetConfirmText.trim() !== "RESET VAULT") {
+      setResetError('Type "RESET VAULT" exactly to confirm.');
+      return;
+    }
+
+    setBusy(true);
+    try {
+      await resetVaultCompletely();
+      setResetConfirmText("");
+      setShowResetVault(false);
+      setShowRecoveryForm(false);
+      setError(null);
+      pushToast(
+        "Vault wiped cleanly. You can now initialize a new Master Passphrase.",
+        "info"
+      );
+    } catch (err) {
+      setResetError(
+        err instanceof Error ? err.message : "Failed to reset vault."
       );
     } finally {
       setBusy(false);
@@ -344,48 +432,214 @@ export default function SecurityPage() {
                   </div>
                 </form>
 
-                <button
-                  type="button"
-                  onClick={() => setShowRecoveryForm((prev) => !prev)}
-                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--accent-secondary)] hover:text-[var(--accent-primary)] cursor-pointer"
-                >
-                  <RotateCcw className="h-3.5 w-3.5" />
-                  {showRecoveryForm
-                    ? "Hide Recovery Key restore"
-                    : "Forgot Master Passphrase? Restore with Recovery Key"}
-                </button>
+                <div className="space-y-2.5 pt-2 border-t border-[var(--border-subtle)]">
+                  <p className="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">
+                    3-Tier Recovery Options
+                  </p>
 
-                {showRecoveryForm && (
-                  <form
-                    onSubmit={handleRecovery}
-                    className="rounded-[var(--radius-md)] bg-[var(--bg-surface)] border border-[var(--border-subtle)] p-4 space-y-3"
-                  >
-                    <Input
-                      label="Recovery Key"
-                      placeholder="RAO-XXXX-XXXX-XXXX-XXXX-XXXX-XXXX"
-                      value={recoveryInput}
-                      onChange={(e) => setRecoveryInput(e.target.value.toUpperCase())}
-                      className="font-mono text-xs"
-                      required
-                    />
-                    <Input
-                      label="New Master Passphrase"
-                      type="password"
-                      placeholder="Minimum 12 characters"
-                      value={newPassphrase}
-                      onChange={(e) => setNewPassphrase(e.target.value)}
-                      error={recoveryError ?? undefined}
-                      required
-                    />
-                    <Button type="submit" fullWidth isLoading={busy}>
-                      Restore &amp; Reset Passphrase
-                    </Button>
-                  </form>
-                )}
+                  {/* Tier 1: Biometric Passkey */}
+                  <div className="rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                    <div className="flex items-start gap-2.5">
+                      <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[var(--accent-tint)] text-xs font-bold text-[var(--accent-primary)] shrink-0">
+                        1
+                      </span>
+                      <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
+                        <span className="font-semibold text-[var(--text-primary)]">
+                          Have your fingerprint / passkey?
+                        </span>{" "}
+                        {hasPasskeyEnrolled && passkeySupported
+                          ? "Tap Biometric Unlock above, then set a new Master Passphrase right on this page without losing any data."
+                          : "Use a previously enrolled biometric passkey device to unlock, then rotate your Master Passphrase right here."}
+                      </p>
+                    </div>
+                    {hasPasskeyEnrolled && passkeySupported && (
+                      <Button
+                        type="button"
+                        variant="secondary"
+                        size="sm"
+                        onClick={handlePasskeyUnlock}
+                        isLoading={busy}
+                        className="shrink-0"
+                      >
+                        <Fingerprint className="h-3.5 w-3.5" />
+                        Biometric Unlock
+                      </Button>
+                    )}
+                  </div>
+
+                  {/* Tier 2: Recovery Key */}
+                  <div className="rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3.5 space-y-3">
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                      <div className="flex items-start gap-2.5">
+                        <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[var(--accent-tint)] text-xs font-bold text-[var(--accent-primary)] shrink-0">
+                          2
+                        </span>
+                        <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
+                          <span className="font-semibold text-[var(--text-primary)]">
+                            Have your Recovery Key?
+                          </span>{" "}
+                          Restore access and set a new Master Passphrase using your 24-character offline key.
+                        </p>
+                      </div>
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        onClick={() => setShowRecoveryForm((prev) => !prev)}
+                        className="shrink-0"
+                      >
+                        <RotateCcw className="h-3.5 w-3.5" />
+                        {showRecoveryForm ? "Hide Restore" : "Restore with Recovery Key"}
+                      </Button>
+                    </div>
+
+                    {showRecoveryForm && (
+                      <form
+                        onSubmit={handleRecovery}
+                        className="rounded-[var(--radius-md)] bg-[var(--bg-canvas)] border border-[var(--border-subtle)] p-4 space-y-3"
+                      >
+                        <Input
+                          label="Recovery Key"
+                          placeholder="RAO-XXXX-XXXX-XXXX-XXXX-XXXX-XXXX"
+                          value={recoveryInput}
+                          onChange={(e) => setRecoveryInput(e.target.value.toUpperCase())}
+                          className="font-mono text-base sm:text-xs"
+                          required
+                        />
+                        <Input
+                          label="New Master Passphrase"
+                          type="password"
+                          placeholder="Minimum 12 characters"
+                          value={newPassphrase}
+                          onChange={(e) => setNewPassphrase(e.target.value)}
+                          error={recoveryError ?? undefined}
+                          required
+                        />
+                        <Button type="submit" fullWidth isLoading={busy}>
+                          Restore &amp; Reset Passphrase
+                        </Button>
+                      </form>
+                    )}
+                  </div>
+
+                  {/* Tier 3: Reset Vault & Start Fresh */}
+                  <div className="rounded-[var(--radius-md)] border border-[var(--status-danger-border)] bg-[var(--status-danger-bg)]/45 p-3.5 space-y-3">
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                      <div className="flex items-start gap-2.5">
+                        <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[var(--status-danger-bg)] border border-[var(--status-danger-border)] text-xs font-bold text-[var(--status-danger)] shrink-0">
+                          3
+                        </span>
+                        <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
+                          <span className="font-semibold text-[var(--status-danger)]">
+                            Lost Passphrase, Recovery Key, AND Biometric device?
+                          </span>{" "}
+                          Because RAO VAULT is zero-knowledge, inaccessible keys cannot be decrypted by the server. You can wipe the locked vault and start fresh.
+                        </p>
+                      </div>
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        onClick={() => {
+                          setShowResetVault((prev) => !prev);
+                          setResetError(null);
+                        }}
+                        className="shrink-0 border-[var(--status-danger-border)] text-[var(--status-danger)] hover:bg-[var(--status-danger-bg)]"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                        {showResetVault ? "Cancel Reset" : "Reset Vault & Start Fresh"}
+                      </Button>
+                    </div>
+
+                    {showResetVault && (
+                      <form
+                        onSubmit={handleResetVault}
+                        className="rounded-[var(--radius-md)] bg-[var(--bg-canvas)] border border-[var(--status-danger-border)] p-4 space-y-3"
+                      >
+                        <p className="text-xs font-medium text-[var(--status-danger)]">
+                          This permanently deletes your locked keyring, encrypted folders, uploaded files, and notes so you can create a brand-new Master Passphrase.
+                        </p>
+                        <Input
+                          label='Type "RESET VAULT" to confirm'
+                          placeholder="RESET VAULT"
+                          value={resetConfirmText}
+                          onChange={(e) => setResetConfirmText(e.target.value)}
+                          error={resetError ?? undefined}
+                          required
+                        />
+                        <Button
+                          type="submit"
+                          variant="danger"
+                          fullWidth
+                          isLoading={busy}
+                          disabled={resetConfirmText.trim() !== "RESET VAULT"}
+                        >
+                          <Trash2 className="h-4 w-4" />
+                          Permanently Reset Vault &amp; Start Fresh
+                        </Button>
+                      </form>
+                    )}
+                  </div>
+                </div>
               </div>
             ) : null}
           </CardContent>
         </Card>
+
+        {/* Change / Reset Master Passphrase while Unlocked (e.g., via Biometric Unlock) */}
+        {unlocked && (
+          <Card surface="elevated">
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2 text-base">
+                <RefreshCw className="h-4 w-4 text-[var(--accent-primary)]" />
+                Change / Reset Master Passphrase
+              </CardTitle>
+              <CardDescription>
+                Since your vault is unlocked in memory (via Passphrase or Biometric Unlock), you can set a new Master Passphrase and optionally generate a fresh Recovery Key without touching any encrypted records.
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <form onSubmit={handleRotatePassphrase} className="space-y-3" noValidate>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <Input
+                    label="New Master Passphrase"
+                    type="password"
+                    placeholder="Minimum 12 characters"
+                    value={rotatePassphrase}
+                    onChange={(e) => setRotatePassphrase(e.target.value)}
+                    leadingIcon={<KeyRound className="h-4 w-4" />}
+                    required
+                  />
+                  <Input
+                    label="Confirm New Passphrase"
+                    type="password"
+                    placeholder="Re-enter new passphrase"
+                    value={rotateConfirmPassphrase}
+                    onChange={(e) => setRotateConfirmPassphrase(e.target.value)}
+                    leadingIcon={<KeyRound className="h-4 w-4" />}
+                    error={rotateError ?? undefined}
+                    required
+                  />
+                </div>
+                <label className="flex items-center gap-2.5 text-sm text-[var(--text-secondary)] cursor-pointer select-none pt-1">
+                  <input
+                    type="checkbox"
+                    checked={regenerateRecovery}
+                    onChange={(e) => setRegenerateRecovery(e.target.checked)}
+                    className="h-4 w-4 rounded border-[var(--border-default)] accent-[var(--accent-primary)]"
+                  />
+                  <span>
+                    Also generate a fresh 24-character Recovery Key (replaces old Recovery Key)
+                  </span>
+                </label>
+                <Button type="submit" isLoading={busy}>
+                  <ShieldCheck className="h-4 w-4" />
+                  Save New Master Passphrase
+                </Button>
+              </form>
+            </CardContent>
+          </Card>
+        )}
 
         {/* Biometric Passkey Quick Unlock */}
         <Card surface="muted">

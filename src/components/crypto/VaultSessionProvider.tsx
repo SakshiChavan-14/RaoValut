@@ -17,6 +17,7 @@ import {
   encryptBuffer,
   encryptString,
   fromBase64,
+  generateRecoveryKey,
   normalizeRecoveryKey,
   randomBytes,
   toBase64,
@@ -74,6 +75,11 @@ interface VaultSessionContextValue {
   setupVault: (passphrase: string) => Promise<string>;
   unlockWithPassphrase: (passphrase: string) => Promise<void>;
   recoverWithKey: (recoveryKey: string, newPassphrase: string) => Promise<void>;
+  rotatePassphraseFromUnlockedDek: (
+    newPassphrase: string,
+    regenerateRecoveryKey?: boolean
+  ) => Promise<string | null>;
+  resetVaultCompletely: () => Promise<void>;
   enrollPasskey: () => Promise<void>;
   unlockWithPasskey: () => Promise<void>;
   lockVault: () => void;
@@ -467,6 +473,125 @@ export function VaultSessionProvider({
     },
     [user, keyring]
   );
+
+  const rotatePassphraseFromUnlockedDek = React.useCallback(
+    async (
+      newPassphrase: string,
+      regenerateRecoveryKey = false
+    ): Promise<string | null> => {
+      if (!user || !dek || !keyring) {
+        throw new Error(
+          "Unlock your vault first before changing your Master Passphrase."
+        );
+      }
+
+      const supabase = createClient();
+      const newSalt = randomBytes(16);
+      const newPassphraseKek = await deriveWrappingKey(
+        newPassphrase,
+        newSalt,
+        DEFAULT_KDF_ITERATIONS
+      );
+      const rewrapped = await wrapDEK(dek, newPassphraseKek);
+
+      const updates: {
+        kdf_salt: string;
+        kdf_iterations: number;
+        wrapped_dek_passphrase: string;
+        passphrase_iv: string;
+        recovery_salt?: string;
+        wrapped_dek_recovery?: string;
+        recovery_iv?: string;
+      } = {
+        kdf_salt: toBase64(newSalt),
+        kdf_iterations: DEFAULT_KDF_ITERATIONS,
+        wrapped_dek_passphrase: rewrapped.wrappedKey,
+        passphrase_iv: rewrapped.iv,
+      };
+
+      let nextRecoveryKey: string | null = null;
+      if (regenerateRecoveryKey) {
+        nextRecoveryKey = generateRecoveryKey();
+        const newRecoverySalt = randomBytes(16);
+        const recoveryKek = await deriveWrappingKey(
+          normalizeRecoveryKey(nextRecoveryKey),
+          newRecoverySalt,
+          DEFAULT_KDF_ITERATIONS
+        );
+        const wrappedRecovery = await wrapDEK(dek, recoveryKek);
+        updates.recovery_salt = toBase64(newRecoverySalt);
+        updates.wrapped_dek_recovery = wrappedRecovery.wrappedKey;
+        updates.recovery_iv = wrappedRecovery.iv;
+      }
+
+      const { data, error } = await supabase
+        .from("vault_keyrings")
+        .update(updates)
+        .eq("user_id", user.id)
+        .select("*")
+        .single();
+
+      if (error) throw error;
+
+      setKeyring(data as VaultKeyringRow);
+      return nextRecoveryKey;
+    },
+    [user, dek, keyring]
+  );
+
+  const resetVaultCompletely = React.useCallback(async () => {
+    if (!user) {
+      throw new Error("Sign in to reset your vault.");
+    }
+
+    const supabase = createClient();
+    const { data: recRows, error: recQueryError } = await supabase
+      .from("vault_records")
+      .select("storage_path")
+      .eq("user_id", user.id);
+
+    if (recQueryError) throw recQueryError;
+
+    const storagePaths = ((recRows ?? []) as Array<{ storage_path: string | null }>)
+      .map((r) => r.storage_path)
+      .filter((p): p is string => Boolean(p));
+
+    for (let i = 0; i < storagePaths.length; i += 100) {
+      const batch = storagePaths.slice(i, i + 100);
+      const { error: storageError } = await supabase.storage
+        .from("vault-files")
+        .remove(batch);
+      if (storageError) throw storageError;
+    }
+
+    const { error: deleteRecordsError } = await supabase
+      .from("vault_records")
+      .delete()
+      .eq("user_id", user.id);
+    if (deleteRecordsError) throw deleteRecordsError;
+
+    const { error: deleteFoldersError } = await supabase
+      .from("vault_folders")
+      .delete()
+      .eq("user_id", user.id);
+    if (deleteFoldersError) throw deleteFoldersError;
+
+    const { error: deleteKeyringError } = await supabase
+      .from("vault_keyrings")
+      .delete()
+      .eq("user_id", user.id);
+    if (deleteKeyringError) throw deleteKeyringError;
+
+    clearAllEditorHandoffs();
+    setDek(null);
+    setKeyring(null);
+    setRawFolders([]);
+    setRawRecords([]);
+    setFolders([]);
+    setRecords([]);
+    setDataError(null);
+    setVaultStatus("uninitialized");
+  }, [user]);
 
   const enrollPasskey = React.useCallback(async () => {
     if (!user || !dek || !keyring) {
@@ -1125,6 +1250,8 @@ export function VaultSessionProvider({
       setupVault,
       unlockWithPassphrase,
       recoverWithKey,
+      rotatePassphraseFromUnlockedDek,
+      resetVaultCompletely,
       enrollPasskey,
       unlockWithPasskey,
       lockVault,
@@ -1155,6 +1282,8 @@ export function VaultSessionProvider({
       setupVault,
       unlockWithPassphrase,
       recoverWithKey,
+      rotatePassphraseFromUnlockedDek,
+      resetVaultCompletely,
       enrollPasskey,
       unlockWithPasskey,
       lockVault,
