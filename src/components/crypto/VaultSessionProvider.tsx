@@ -16,8 +16,10 @@ import {
   deriveWrappingKey,
   encryptBuffer,
   encryptString,
+  exportRawDEK,
   fromBase64,
   generateRecoveryKey,
+  importRawDEK,
   normalizeRecoveryKey,
   randomBytes,
   toBase64,
@@ -136,6 +138,62 @@ const VaultSessionContext = React.createContext<VaultSessionContextValue | null>
 );
 
 const MAX_FILE_BYTES = 50 * 1024 * 1024; // 50 MB
+const SESSION_DEK_STORAGE_KEY = "rao_vault_session_dek";
+
+async function persistSessionDekForUser(
+  userId: string,
+  activeDek: CryptoKey
+): Promise<void> {
+  if (typeof window === "undefined") return;
+  try {
+    const rawKeyB64 = await exportRawDEK(activeDek);
+    window.sessionStorage.setItem(
+      SESSION_DEK_STORAGE_KEY,
+      JSON.stringify({ userId, rawKeyB64 })
+    );
+  } catch {
+    // Ignore sessionStorage errors (e.g., private browsing quota)
+  }
+}
+
+async function restoreSessionDekForUser(
+  userId: string
+): Promise<CryptoKey | null> {
+  if (typeof window === "undefined") return null;
+  try {
+    const stored = window.sessionStorage.getItem(SESSION_DEK_STORAGE_KEY);
+    if (!stored) return null;
+    const parsed = JSON.parse(stored) as {
+      userId?: unknown;
+      rawKeyB64?: unknown;
+    };
+    if (
+      parsed?.userId !== userId ||
+      typeof parsed?.rawKeyB64 !== "string" ||
+      !parsed.rawKeyB64
+    ) {
+      window.sessionStorage.removeItem(SESSION_DEK_STORAGE_KEY);
+      return null;
+    }
+    return await importRawDEK(parsed.rawKeyB64);
+  } catch {
+    try {
+      window.sessionStorage.removeItem(SESSION_DEK_STORAGE_KEY);
+    } catch {
+      // Ignore
+    }
+    return null;
+  }
+}
+
+function clearSessionDek(): void {
+  if (typeof window === "undefined") return;
+  try {
+    window.sessionStorage.removeItem(SESSION_DEK_STORAGE_KEY);
+  } catch {
+    // Ignore
+  }
+}
 
 export function VaultSessionProvider({
   children,
@@ -146,6 +204,11 @@ export function VaultSessionProvider({
   const [authLoading, setAuthLoading] = React.useState(true);
   const [keyring, setKeyring] = React.useState<VaultKeyringRow | null>(null);
   const [dek, setDek] = React.useState<CryptoKey | null>(null);
+  const dekRef = React.useRef<CryptoKey | null>(null);
+  const updateActiveDek = React.useCallback((nextDek: CryptoKey | null) => {
+    dekRef.current = nextDek;
+    setDek(nextDek);
+  }, []);
   const [vaultStatus, setVaultStatus] = React.useState<VaultStatus>("loading");
 
   const [rawFolders, setRawFolders] = React.useState<VaultFolderRow[]>([]);
@@ -211,9 +274,22 @@ export function VaultSessionProvider({
       setRawFolders((foldersRes.data as VaultFolderRow[]) ?? []);
       setRawRecords((recordsRes.data as VaultRecordRow[]) ?? []);
 
-      setVaultStatus((prev) => {
+      let activeDek = dekRef.current;
+      if (!kr) {
+        clearSessionDek();
+        updateActiveDek(null);
+        activeDek = null;
+      } else if (!activeDek) {
+        const restored = await restoreSessionDekForUser(activeUser.id);
+        if (restored) {
+          updateActiveDek(restored);
+          activeDek = restored;
+        }
+      }
+
+      setVaultStatus(() => {
         if (!kr) return "uninitialized";
-        return prev === "unlocked" ? "unlocked" : "locked";
+        return activeDek ? "unlocked" : "locked";
       });
     } catch (err) {
       setDataError(
@@ -224,7 +300,7 @@ export function VaultSessionProvider({
     } finally {
       setDataLoading(false);
     }
-  }, []);
+  }, [updateActiveDek]);
 
   // Auth listener
   React.useEffect(() => {
@@ -265,7 +341,8 @@ export function VaultSessionProvider({
       setAuthLoading(false);
 
       if (!nextUser) {
-        setDek(null);
+        clearSessionDek();
+        updateActiveDek(null);
         setKeyring(null);
         setRawFolders([]);
         setRawRecords([]);
@@ -284,7 +361,7 @@ export function VaultSessionProvider({
       mounted = false;
       subscription.unsubscribe();
     };
-  }, [loadKeyringAndRawData, stripLegacyAvatarDataUrl]);
+  }, [loadKeyringAndRawData, stripLegacyAvatarDataUrl, updateActiveDek]);
 
   // Decrypt metadata in memory whenever DEK or raw rows update
   React.useEffect(() => {
@@ -419,11 +496,12 @@ export function VaultSessionProvider({
       if (error) throw error;
 
       setKeyring(data as VaultKeyringRow);
-      setDek(bundle.dek);
+      updateActiveDek(bundle.dek);
       setVaultStatus("unlocked");
+      await persistSessionDekForUser(user.id, bundle.dek);
       return bundle.recoveryKey;
     },
-    [user]
+    [user, updateActiveDek]
   );
 
   const unlockWithPassphrase = React.useCallback(
@@ -443,13 +521,16 @@ export function VaultSessionProvider({
           keyring.passphrase_iv,
           kek
         );
-        setDek(unwrapped);
+        updateActiveDek(unwrapped);
         setVaultStatus("unlocked");
+        if (user) {
+          await persistSessionDekForUser(user.id, unwrapped);
+        }
       } catch {
         throw new Error("Incorrect Master Passphrase. Unable to unwrap vault key.");
       }
     },
-    [keyring]
+    [keyring, user, updateActiveDek]
   );
 
   const recoverWithKey = React.useCallback(
@@ -498,10 +579,11 @@ export function VaultSessionProvider({
       if (error) throw error;
 
       setKeyring(data as VaultKeyringRow);
-      setDek(unwrappedDek);
+      updateActiveDek(unwrappedDek);
       setVaultStatus("unlocked");
+      await persistSessionDekForUser(user.id, unwrappedDek);
     },
-    [user, keyring]
+    [user, keyring, updateActiveDek]
   );
 
   const rotatePassphraseFromUnlockedDek = React.useCallback(
@@ -613,7 +695,8 @@ export function VaultSessionProvider({
     if (deleteKeyringError) throw deleteKeyringError;
 
     clearAllEditorHandoffs();
-    setDek(null);
+    clearSessionDek();
+    updateActiveDek(null);
     setKeyring(null);
     setRawFolders([]);
     setRawRecords([]);
@@ -621,7 +704,7 @@ export function VaultSessionProvider({
     setRecords([]);
     setDataError(null);
     setVaultStatus("uninitialized");
-  }, [user]);
+  }, [user, updateActiveDek]);
 
   const enrollPasskey = React.useCallback(async () => {
     if (!user || !dek || !keyring) {
@@ -663,25 +746,30 @@ export function VaultSessionProvider({
       keyring.passkey_wrapped_dek,
       keyring.passkey_iv
     );
-    setDek(unwrapped);
+    updateActiveDek(unwrapped);
     setVaultStatus("unlocked");
-  }, [keyring]);
+    if (user) {
+      await persistSessionDekForUser(user.id, unwrapped);
+    }
+  }, [keyring, user, updateActiveDek]);
 
   const lockVault = React.useCallback(() => {
     clearAllEditorHandoffs();
-    setDek(null);
+    clearSessionDek();
+    updateActiveDek(null);
     setFolders([]);
     setRecords([]);
     setVaultStatus(keyring ? "locked" : "uninitialized");
-  }, [keyring]);
+  }, [keyring, updateActiveDek]);
 
   const signOut = React.useCallback(async () => {
     if (!hasSupabaseEnv()) return;
     clearAllEditorHandoffs();
     clearCachedUserAvatar();
+    clearSessionDek();
     const supabase = createClient();
     await supabase.auth.signOut();
-    setDek(null);
+    updateActiveDek(null);
     setKeyring(null);
     setRawFolders([]);
     setRawRecords([]);
@@ -689,7 +777,7 @@ export function VaultSessionProvider({
     setRecords([]);
     setUser(null);
     setVaultStatus("signed_out");
-  }, []);
+  }, [updateActiveDek]);
 
   const refreshEncryptedData = React.useCallback(async () => {
     if (user) {
