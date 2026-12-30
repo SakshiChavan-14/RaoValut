@@ -4,13 +4,16 @@ import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
+  Camera,
   CheckCircle2,
   Download,
   LogOut,
   MoreVertical,
   RefreshCw,
+  Save,
   Share,
   Smartphone,
+  Trash2,
   UserCheck,
 } from "lucide-react";
 import { AppShell } from "@/components/layout/AppShell";
@@ -24,8 +27,14 @@ import {
   CardDescription,
   CardHeader,
   CardTitle,
+  Input,
   useToast,
 } from "@/components/ui";
+import { createClient, hasSupabaseEnv } from "@/lib/supabase/client";
+import {
+  getUserProfileInfo,
+  resizeImageToAvatarDataUrl,
+} from "@/lib/utils/profile";
 
 export default function SettingsPage() {
   const router = useRouter();
@@ -42,6 +51,73 @@ export default function SettingsPage() {
     checkForUpdates,
   } = usePwa();
   const [checkingUpdate, setCheckingUpdate] = React.useState(false);
+
+  const profile = React.useMemo(() => getUserProfileInfo(user), [user]);
+  const [displayName, setDisplayName] = React.useState(profile.fullName);
+  const [avatarPreview, setAvatarPreview] = React.useState<string | null>(
+    profile.avatarUrl
+  );
+  const [savingProfile, setSavingProfile] = React.useState(false);
+  const [processingAvatar, setProcessingAvatar] = React.useState(false);
+  const avatarInputRef = React.useRef<HTMLInputElement | null>(null);
+
+  React.useEffect(() => {
+    setDisplayName(profile.fullName);
+    setAvatarPreview(profile.avatarUrl);
+  }, [profile.fullName, profile.avatarUrl]);
+
+  const handleAvatarFileChange = async (
+    e: React.ChangeEvent<HTMLInputElement>
+  ) => {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+
+    setProcessingAvatar(true);
+    try {
+      const resized = await resizeImageToAvatarDataUrl(file, 160, 0.84);
+      setAvatarPreview(resized);
+      pushToast('Photo compressed & ready — tap "Save Profile" to apply', "info");
+    } catch (err) {
+      pushToast(
+        err instanceof Error ? err.message : "Unable to process profile photo.",
+        "warning"
+      );
+    } finally {
+      setProcessingAvatar(false);
+    }
+  };
+
+  const handleSaveProfile = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!user || !hasSupabaseEnv()) return;
+
+    const trimmedName = displayName.trim();
+    if (trimmedName.length > 80) {
+      pushToast("Display name must be 80 characters or fewer.", "warning");
+      return;
+    }
+
+    setSavingProfile(true);
+    try {
+      const supabase = createClient();
+      const { error } = await supabase.auth.updateUser({
+        data: {
+          full_name: trimmedName,
+          avatar_data_url: avatarPreview ?? null,
+        },
+      });
+      if (error) throw error;
+      pushToast("Profile updated", "success");
+    } catch (err) {
+      pushToast(
+        err instanceof Error ? err.message : "Unable to save profile.",
+        "warning"
+      );
+    } finally {
+      setSavingProfile(false);
+    }
+  };
 
   const handleSignOut = async () => {
     await signOut();
@@ -80,6 +156,96 @@ export default function SettingsPage() {
       subtitle="Account session, PWA installation & vault preferences"
     >
       <div className="space-y-4">
+        {/* User Profile Card */}
+        {user && (
+          <Card surface="elevated">
+            <CardHeader>
+              <CardTitle>User Profile</CardTitle>
+              <CardDescription>
+                Stored in your encrypted account session metadata — shown in your Vault greeting header.
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <form onSubmit={handleSaveProfile} className="space-y-4">
+                <div className="flex flex-col sm:flex-row sm:items-center gap-4">
+                  <div className="relative h-18 w-18 rounded-full overflow-hidden border-2 border-[var(--border-subtle)] bg-[#172B4D] text-white flex items-center justify-center text-lg font-bold shrink-0 shadow-[var(--shadow-xs)]">
+                    {avatarPreview ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        src={avatarPreview}
+                        alt={displayName || profile.displayName}
+                        className="h-full w-full object-cover"
+                      />
+                    ) : (
+                      <span>{profile.initials}</span>
+                    )}
+                  </div>
+
+                  <div className="space-y-2">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <input
+                        ref={avatarInputRef}
+                        type="file"
+                        accept="image/*"
+                        onChange={handleAvatarFileChange}
+                        className="sr-only"
+                        aria-label="Upload profile photo"
+                      />
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="outline"
+                        isLoading={processingAvatar}
+                        onClick={() => avatarInputRef.current?.click()}
+                      >
+                        <Camera className="h-3.5 w-3.5" />
+                        {avatarPreview ? "Change Photo" : "Upload Photo"}
+                      </Button>
+                      {avatarPreview && (
+                        <Button
+                          type="button"
+                          size="sm"
+                          variant="ghost"
+                          onClick={() => setAvatarPreview(null)}
+                        >
+                          <Trash2 className="h-3.5 w-3.5 text-[var(--status-danger)]" />
+                          Remove
+                        </Button>
+                      )}
+                    </div>
+                    <p className="text-xs text-[var(--text-muted)]">
+                      Resized locally on-device to 160×160 JPEG before saving.
+                    </p>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <Input
+                    label="Display Name"
+                    placeholder="e.g., Dr. R. Sharma"
+                    value={displayName}
+                    onChange={(e) => setDisplayName(e.target.value)}
+                    maxLength={80}
+                  />
+                  <Input
+                    label="Email Address"
+                    value={profile.email}
+                    readOnly
+                    disabled
+                  />
+                </div>
+
+                <div className="flex justify-end">
+                  <Button type="submit" size="sm" isLoading={savingProfile}>
+                    <Save className="h-3.5 w-3.5" />
+                    Save Profile
+                  </Button>
+                </div>
+              </form>
+            </CardContent>
+          </Card>
+        )}
+
         {/* Account Session */}
         <Card surface="elevated">
           <CardHeader className="flex flex-row items-center justify-between gap-3">
