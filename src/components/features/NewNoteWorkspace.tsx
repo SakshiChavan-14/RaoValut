@@ -3,7 +3,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, Save } from "lucide-react";
+import { ArrowLeft, CalendarClock, Save, X } from "lucide-react";
 import { useVaultSession } from "@/components/crypto/VaultSessionProvider";
 import { InlineUnlockCard } from "@/components/crypto/InlineUnlockCard";
 import { ProformaRichEditor } from "@/components/features/ProformaRichEditor";
@@ -18,16 +18,22 @@ import {
   VaultCycleLoader,
   useToast,
 } from "@/components/ui";
+import {
+  formatDateKeyWithWeekday,
+  isValidDateKey,
+} from "@/lib/utils/calendarDate";
 import { extractPlainTextFromHtml } from "@/lib/utils/sanitizeRichHtml";
 import { proformaSchema } from "@/lib/validation/vault";
 import { PROFORMA_PARTS, type ProformaPart } from "@/types/vault";
 
 interface NewNoteWorkspaceProps {
   initialFolderId?: string | null;
+  initialDateKey?: string | null;
 }
 
 export function NewNoteWorkspace({
   initialFolderId = null,
+  initialDateKey = null,
 }: NewNoteWorkspaceProps) {
   const router = useRouter();
   const { pushToast } = useToast();
@@ -40,6 +46,9 @@ export function NewNoteWorkspace({
 
   const [selectedFolderId, setSelectedFolderId] = React.useState<string | null>(
     initialFolderId
+  );
+  const [scheduledDateKey, setScheduledDateKey] = React.useState<string | null>(
+    () => (isValidDateKey(initialDateKey) ? initialDateKey : null)
   );
   const [pickerExpanded, setPickerExpanded] = React.useState(!initialFolderId);
   const [title, setTitle] = React.useState("");
@@ -63,9 +72,12 @@ export function NewNoteWorkspace({
     [folders, selectedFolderId]
   );
 
-  const backHref = selectedFolderId
-    ? `/vault?folder=${encodeURIComponent(selectedFolderId)}`
-    : "/vault";
+  const cameFromCalendar = Boolean(!initialFolderId && scheduledDateKey);
+  const backHref = cameFromCalendar && scheduledDateKey
+    ? `/calendar?date=${encodeURIComponent(scheduledDateKey)}`
+    : selectedFolderId
+      ? `/vault?folder=${encodeURIComponent(selectedFolderId)}`
+      : "/vault";
 
   const handleSave = async (e?: React.FormEvent) => {
     e?.preventDefault();
@@ -99,9 +111,19 @@ export function NewNoteWorkspace({
         part: parsed.data.part ?? null,
         content: parsed.data.content,
         mimeType: "text/html",
+        targetDateKey: scheduledDateKey,
       });
-      pushToast(`Encrypted note "${parsed.data.title}" saved`, "success");
-      router.push(`/vault?folder=${encodeURIComponent(selectedFolderId)}`);
+      pushToast(
+        scheduledDateKey
+          ? `Encrypted note "${parsed.data.title}" scheduled for ${formatDateKeyWithWeekday(scheduledDateKey)}`
+          : `Encrypted note "${parsed.data.title}" saved`,
+        "success"
+      );
+      router.push(
+        cameFromCalendar && scheduledDateKey
+          ? `/calendar?date=${encodeURIComponent(scheduledDateKey)}`
+          : `/vault?folder=${encodeURIComponent(selectedFolderId)}`
+      );
     } catch (err) {
       const msg =
         err instanceof Error ? err.message : "Failed to save encrypted note.";
@@ -158,13 +180,19 @@ export function NewNoteWorkspace({
               className="inline-flex items-center gap-1.5 min-h-10 px-3 rounded-[var(--radius-md)] bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-xs sm:text-sm font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-surface-hover)] shrink-0"
             >
               <ArrowLeft className="h-4 w-4" />
-              Back to Vault
+              {cameFromCalendar ? "Back to Calendar" : "Back to Vault"}
             </Link>
             <div className="hidden sm:flex items-center gap-2 min-w-0">
               <span className="text-sm font-bold text-[var(--accent-primary)] truncate">
                 New Encrypted Note
               </span>
               <Badge variant="success">AES-256-GCM</Badge>
+              {scheduledDateKey && (
+                <Badge variant="blue">
+                  <CalendarClock className="h-3 w-3" />
+                  Scheduled for: {formatDateKeyWithWeekday(scheduledDateKey)}
+                </Badge>
+              )}
             </div>
           </div>
 
@@ -231,6 +259,23 @@ export function NewNoteWorkspace({
           >
             {/* Destination Folder, Title & Optional Note Section */}
             <div className="max-w-3xl mx-auto rounded-xl bg-[var(--bg-canvas)] border border-[var(--border-subtle)] p-4 sm:p-5 space-y-4 shadow-[var(--shadow-xs)] print:hidden">
+              {scheduledDateKey && (
+                <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-[var(--accent-tint)] border border-[var(--accent-tint-strong)] px-3.5 py-2.5">
+                  <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--accent-primary)]">
+                    <CalendarClock className="h-4 w-4" />
+                    Scheduled for: {formatDateKeyWithWeekday(scheduledDateKey)}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setScheduledDateKey(null)}
+                    className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--accent-secondary)] hover:text-[var(--accent-primary)] cursor-pointer"
+                  >
+                    <X className="h-3.5 w-3.5" />
+                    Use Today
+                  </button>
+                </div>
+              )}
+
               <DestinationFolderPicker
                 folders={folders}
                 activeFolderId={initialFolderId}
@@ -319,6 +364,9 @@ export function NewNoteWorkspace({
                       : "Select a destination folder above"}
                     {part
                       ? ` · ${PROFORMA_PARTS.find((p) => p.id === part)?.label ?? part}`
+                      : ""}
+                    {scheduledDateKey
+                      ? ` · Scheduled for ${formatDateKeyWithWeekday(scheduledDateKey)}`
                       : ""}
                   </p>
                 </div>
