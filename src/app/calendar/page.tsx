@@ -4,6 +4,11 @@ export const metadata = {
   title: "Activity Calendar",
 };
 
-export default function CalendarPage() {
-  return <CalendarTimeline />;
+interface CalendarPageProps {
+  searchParams: Promise<{ date?: string }>;
+}
+
+export default async function CalendarPage({ searchParams }: CalendarPageProps) {
+  const params = await searchParams;
+  return <CalendarTimeline initialDateKey={params.date ?? null} />;
 }

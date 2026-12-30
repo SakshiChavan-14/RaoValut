@@ -4,16 +4,20 @@ import * as React from "react";
 import Link from "next/link";
 import {
   Calendar as CalendarIcon,
+  CalendarClock,
   CheckSquare,
   ChevronLeft,
   ChevronRight,
   FileText,
   FileUp,
   Lock,
+  Plus,
   RotateCcw,
   Square,
+  Upload,
 } from "lucide-react";
 import { AppShell } from "@/components/layout/AppShell";
+import type { QuickActionMode } from "@/components/layout/QuickActionSheet";
 import { useVaultSession } from "@/components/crypto/VaultSessionProvider";
 import { InlineUnlockCard } from "@/components/crypto/InlineUnlockCard";
 import {
@@ -22,6 +26,7 @@ import {
 } from "@/components/features/RecordMultiSelectBar";
 import {
   Badge,
+  BottomSheet,
   Button,
   Card,
   CardContent,
@@ -29,6 +34,14 @@ import {
   VaultCycleLoader,
   useToast,
 } from "@/components/ui";
+import {
+  addDaysToDateKey,
+  formatDateKeyReadable,
+  formatDateKeyWithWeekday,
+  formatDateTimeStamp,
+  isValidDateKey,
+  toLocalDateKey,
+} from "@/lib/utils/calendarDate";
 import { isEditableRecord } from "@/lib/utils/docxExport";
 import {
   copySelectedRecordsText,
@@ -38,44 +51,13 @@ import {
 
 const WEEKDAY_LABELS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"] as const;
 
-function toLocalDateKey(isoString: string | undefined): string | null {
-  if (!isoString) return null;
-  const d = new Date(isoString);
-  if (Number.isNaN(d.getTime())) return null;
-  const y = d.getFullYear();
-  const m = String(d.getMonth() + 1).padStart(2, "0");
-  const day = String(d.getDate()).padStart(2, "0");
-  return `${y}-${m}-${day}`;
+interface CalendarTimelineProps {
+  initialDateKey?: string | null;
 }
 
-function formatDateTimeStamp(isoString: string): string {
-  const d = new Date(isoString);
-  if (Number.isNaN(d.getTime())) return isoString;
-  const datePart = new Intl.DateTimeFormat("en-GB", {
-    day: "2-digit",
-    month: "short",
-    year: "numeric",
-  }).format(d);
-  const timePart = new Intl.DateTimeFormat("en-US", {
-    hour: "2-digit",
-    minute: "2-digit",
-    hour12: true,
-  }).format(d);
-  return `${datePart}, ${timePart}`;
-}
-
-function formatDateKeyReadable(dateKey: string): string {
-  const [y, m, d] = dateKey.split("-").map(Number);
-  if (!y || !m || !d) return dateKey;
-  const date = new Date(y, m - 1, d);
-  return new Intl.DateTimeFormat("en-GB", {
-    day: "2-digit",
-    month: "short",
-    year: "numeric",
-  }).format(date);
-}
-
-export function CalendarTimeline() {
+export function CalendarTimeline({
+  initialDateKey = null,
+}: CalendarTimelineProps) {
   const { pushToast } = useToast();
   const {
     vaultStatus,
@@ -84,24 +66,38 @@ export function CalendarTimeline() {
     dataLoading,
     decryptRecordContent,
     deleteRecord,
+    moveRecordsToDate,
   } = useVaultSession();
+
+  const validInitialDateKey = isValidDateKey(initialDateKey)
+    ? initialDateKey
+    : null;
 
   const [todayKey] = React.useState<string>(() => {
     const now = new Date();
-    return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(
-      now.getDate()
-    ).padStart(2, "0")}`;
+    return (
+      toLocalDateKey(now) ??
+      `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(
+        now.getDate()
+      ).padStart(2, "0")}`
+    );
   });
 
   const [viewMonth, setViewMonth] = React.useState<{
     year: number;
     month: number;
   }>(() => {
+    if (validInitialDateKey) {
+      const [y, m] = validInitialDateKey.split("-").map(Number);
+      return { year: y, month: m - 1 };
+    }
     const now = new Date();
     return { year: now.getFullYear(), month: now.getMonth() };
   });
 
-  const [selectedDateKey, setSelectedDateKey] = React.useState<string | null>(null);
+  const [selectedDateKey, setSelectedDateKey] = React.useState<string | null>(
+    validInitialDateKey
+  );
   const [selectMode, setSelectMode] = React.useState(false);
   const [selectedIds, setSelectedIds] = React.useState<Set<string>>(() => new Set());
 
@@ -109,6 +105,25 @@ export function CalendarTimeline() {
   const [copied, setCopied] = React.useState(false);
   const [confirmingDelete, setConfirmingDelete] = React.useState(false);
   const [canNativeShare, setCanNativeShare] = React.useState(false);
+
+  const [shellActionRequest, setShellActionRequest] = React.useState<{
+    mode: QuickActionMode;
+    nonce: number;
+  } | null>(null);
+
+  const [moveRecordIds, setMoveRecordIds] = React.useState<string[]>([]);
+  const [moveTargetDateKey, setMoveTargetDateKey] = React.useState<string>(() =>
+    addDaysToDateKey(toLocalDateKey(new Date()) ?? "2026-12-30", 1)
+  );
+  const [movingRecords, setMovingRecords] = React.useState(false);
+
+  React.useEffect(() => {
+    if (validInitialDateKey) {
+      setSelectedDateKey(validInitialDateKey);
+      const [y, m] = validInitialDateKey.split("-").map(Number);
+      setViewMonth({ year: y, month: m - 1 });
+    }
+  }, [validInitialDateKey]);
 
   React.useEffect(() => {
     setCanNativeShare(
@@ -121,25 +136,13 @@ export function CalendarTimeline() {
     [folders]
   );
 
-  // Map local YYYY-MM-DD -> count of unique records active on that day
+  // Map local YYYY-MM-DD (based strictly on record.createdAt) -> count of records
   const recordCountByDateKey = React.useMemo(() => {
-    const daySetMap = new Map<string, Set<string>>();
-    for (const rec of records) {
-      const updatedKey = toLocalDateKey(rec.updatedAt);
-      const createdKey = toLocalDateKey(rec.createdAt);
-      for (const k of [updatedKey, createdKey]) {
-        if (!k) continue;
-        let set = daySetMap.get(k);
-        if (!set) {
-          set = new Set<string>();
-          daySetMap.set(k, set);
-        }
-        set.add(rec.id);
-      }
-    }
     const counts = new Map<string, number>();
-    for (const [k, set] of daySetMap.entries()) {
-      counts.set(k, set.size);
+    for (const rec of records) {
+      const createdKey = toLocalDateKey(rec.createdAt);
+      if (!createdKey) continue;
+      counts.set(createdKey, (counts.get(createdKey) ?? 0) + 1);
     }
     return counts;
   }, [records]);
@@ -147,16 +150,14 @@ export function CalendarTimeline() {
   const sortedRecords = React.useMemo(() => {
     return [...records].sort(
       (a, b) =>
-        new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime()
+        new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
     );
   }, [records]);
 
   const visibleRecords = React.useMemo(() => {
     if (!selectedDateKey) return sortedRecords;
     return sortedRecords.filter(
-      (rec) =>
-        toLocalDateKey(rec.updatedAt) === selectedDateKey ||
-        toLocalDateKey(rec.createdAt) === selectedDateKey
+      (rec) => toLocalDateKey(rec.createdAt) === selectedDateKey
     );
   }, [sortedRecords, selectedDateKey]);
 
@@ -356,10 +357,72 @@ export function CalendarTimeline() {
     }
   };
 
+  const openUploadForSelectedDate = () => {
+    setShellActionRequest({
+      mode: "upload",
+      nonce: Date.now(),
+    });
+  };
+
+  const openMoveDateModal = (recordIds: string[], currentIso?: string) => {
+    if (recordIds.length === 0) return;
+    const currentDateKey = currentIso ? toLocalDateKey(currentIso) : null;
+    const tomorrowKey = addDaysToDateKey(todayKey, 1);
+    setMoveTargetDateKey(
+      selectedDateKey && selectedDateKey !== currentDateKey
+        ? selectedDateKey
+        : currentDateKey === todayKey || !currentDateKey
+          ? tomorrowKey
+          : currentDateKey
+    );
+    setMoveRecordIds(recordIds);
+  };
+
+  const handleConfirmMoveDate = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (moveRecordIds.length === 0) return;
+    if (!isValidDateKey(moveTargetDateKey)) {
+      pushToast("Choose a valid calendar date.", "warning");
+      return;
+    }
+
+    setMovingRecords(true);
+    setActionBusy(selectMode ? "move" : null);
+    try {
+      await moveRecordsToDate(moveRecordIds, moveTargetDateKey);
+      const count = moveRecordIds.length;
+      const [y, m] = moveTargetDateKey.split("-").map(Number);
+      setViewMonth({ year: y, month: m - 1 });
+      setSelectedDateKey(moveTargetDateKey);
+      setMoveRecordIds([]);
+      if (selectMode) {
+        setSelectedIds(new Set());
+        setConfirmingDelete(false);
+        setSelectMode(false);
+      }
+      pushToast(
+        `Moved ${count} item${count === 1 ? "" : "s"} to ${formatDateKeyWithWeekday(
+          moveTargetDateKey
+        )}`,
+        "success"
+      );
+    } catch (err) {
+      pushToast(
+        err instanceof Error ? err.message : "Unable to move items to new date.",
+        "warning"
+      );
+    } finally {
+      setMovingRecords(false);
+      setActionBusy(null);
+    }
+  };
+
   return (
     <AppShell
       title="Activity Calendar"
-      subtitle="Chronological timeline of encrypted notes & documents"
+      subtitle="Schedule & organize encrypted notes and documents by date"
+      targetDateKey={selectedDateKey}
+      actionRequest={shellActionRequest}
     >
       <div className="space-y-5">
         {vaultStatus === "loading" || dataLoading ? (
@@ -506,12 +569,55 @@ export function CalendarTimeline() {
               </CardContent>
             </Card>
 
+            {/* Selected-Date Action Banner */}
+            {selectedDateKey && (
+              <Card surface="elevated" className="border-[var(--accent-tint-strong)]">
+                <CardContent className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div className="space-y-0.5 min-w-0">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <span className="text-sm font-bold text-[var(--accent-primary)]">
+                        {formatDateKeyWithWeekday(selectedDateKey)}
+                      </span>
+                      <Badge variant="blue">
+                        {visibleRecords.length}{" "}
+                        {visibleRecords.length === 1 ? "item" : "items"}
+                      </Badge>
+                    </div>
+                    <p className="text-xs text-[var(--text-secondary)]">
+                      Create an encrypted note or upload a file directly on this date.
+                    </p>
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-2 shrink-0">
+                    <Link
+                      href={`/vault/notes/new?date=${encodeURIComponent(
+                        selectedDateKey
+                      )}`}
+                      className="inline-flex items-center justify-center gap-1.5 min-h-10 px-3.5 rounded-xl bg-[var(--accent-primary)] text-white text-xs sm:text-sm font-semibold hover:bg-[var(--accent-primary-hover)] shadow-[var(--shadow-xs)] active:scale-[0.98] transition-all"
+                    >
+                      <Plus className="h-3.5 w-3.5" />
+                      Add Note for This Date
+                    </Link>
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="outline"
+                      onClick={openUploadForSelectedDate}
+                    >
+                      <Upload className="h-3.5 w-3.5" />
+                      Upload File for This Date
+                    </Button>
+                  </div>
+                </CardContent>
+              </Card>
+            )}
+
             {/* Timeline Controls */}
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex flex-wrap items-center gap-2">
                 <h2 className="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)] tabular-nums">
                   {selectedDateKey
-                    ? `${formatDateKeyReadable(selectedDateKey)} (${visibleRecords.length})`
+                    ? `${formatDateKeyWithWeekday(selectedDateKey)} (${visibleRecords.length})`
                     : `All Activity (${visibleRecords.length})`}
                 </h2>
                 {selectedDateKey && (
@@ -557,23 +663,44 @@ export function CalendarTimeline() {
                 icon={<CalendarIcon className="h-5 w-5" />}
                 title={
                   selectedDateKey
-                    ? `No activity on ${formatDateKeyReadable(selectedDateKey)}`
+                    ? `No activity on ${formatDateKeyWithWeekday(selectedDateKey)}`
                     : "No encrypted notes or uploads yet"
                 }
                 description={
                   selectedDateKey
-                    ? "Select another highlighted date above or show all dates."
+                    ? "Schedule a note or encrypted file on this date, or reset to view all dates."
                     : "Create a note or upload an encrypted document to track your timeline here."
                 }
                 action={
                   selectedDateKey ? (
-                    <Button
-                      type="button"
-                      size="sm"
-                      onClick={() => setSelectedDateKey(null)}
-                    >
-                      Show All Dates
-                    </Button>
+                    <div className="flex flex-wrap items-center justify-center gap-2">
+                      <Link
+                        href={`/vault/notes/new?date=${encodeURIComponent(
+                          selectedDateKey
+                        )}`}
+                        className="inline-flex items-center justify-center gap-1.5 min-h-10 px-4 rounded-xl bg-[var(--accent-primary)] text-white text-sm font-semibold"
+                      >
+                        <Plus className="h-4 w-4" />
+                        Add Note for This Date
+                      </Link>
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="outline"
+                        onClick={openUploadForSelectedDate}
+                      >
+                        <Upload className="h-4 w-4" />
+                        Upload File for This Date
+                      </Button>
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="ghost"
+                        onClick={() => setSelectedDateKey(null)}
+                      >
+                        Show All Dates
+                      </Button>
+                    </div>
                   ) : (
                     <Link
                       href="/vault/notes/new"
@@ -596,62 +723,6 @@ export function CalendarTimeline() {
                         rec.folderId
                       )}&record=${encodeURIComponent(rec.id)}`;
 
-                  const cardBody = (
-                    <Card
-                      surface="elevated"
-                      interactive
-                      className={
-                        isChecked
-                          ? "ring-2 ring-[var(--accent-primary)] bg-[var(--accent-tint)]/35"
-                          : undefined
-                      }
-                    >
-                      <CardContent className="p-4 flex items-start gap-3">
-                        {selectMode && (
-                          <span className="pt-0.5 text-[var(--accent-primary)] shrink-0">
-                            {isChecked ? (
-                              <CheckSquare className="h-5 w-5" />
-                            ) : (
-                              <Square className="h-5 w-5 text-[var(--text-muted)]" />
-                            )}
-                          </span>
-                        )}
-
-                        <span className="flex h-10 w-10 items-center justify-center rounded-[var(--radius-md)] bg-[var(--accent-tint)] text-[var(--accent-primary)] shrink-0">
-                          {rec.kind === "proforma" ? (
-                            <FileText className="h-5 w-5" />
-                          ) : (
-                            <FileUp className="h-5 w-5" />
-                          )}
-                        </span>
-
-                        <div className="min-w-0 flex-1 space-y-1">
-                          <div className="flex items-center gap-2 flex-wrap">
-                            <p className="text-sm font-semibold text-[var(--text-primary)] truncate">
-                              {rec.title}
-                            </p>
-                            <Badge
-                              variant={rec.kind === "proforma" ? "navy" : "blue"}
-                            >
-                              {typeLabel}
-                            </Badge>
-                            {parentFolder && (
-                              <Badge variant="neutral">
-                                {parentFolder.acronym ?? parentFolder.name}
-                              </Badge>
-                            )}
-                          </div>
-                          <p className="text-xs text-[var(--text-muted)] tabular-nums">
-                            {formatDateTimeStamp(rec.updatedAt)}
-                            {parentFolder && parentFolder.acronym
-                              ? ` · ${parentFolder.name}`
-                              : ""}
-                          </p>
-                        </div>
-                      </CardContent>
-                    </Card>
-                  );
-
                   if (selectMode) {
                     return (
                       <button
@@ -659,17 +730,116 @@ export function CalendarTimeline() {
                         type="button"
                         onClick={() => toggleRecordSelection(rec.id)}
                         aria-pressed={isChecked}
-                        className="w-full text-left cursor-pointer"
+                        className="w-full text-left active:scale-[0.99] transition-transform cursor-pointer"
                       >
-                        {cardBody}
+                        <Card
+                          surface="elevated"
+                          interactive
+                          className={
+                            isChecked
+                              ? "ring-2 ring-[var(--accent-primary)] bg-[var(--accent-tint)]/35"
+                              : undefined
+                          }
+                        >
+                          <CardContent className="p-4 flex items-start gap-3">
+                            <span className="pt-0.5 text-[var(--accent-primary)] shrink-0">
+                              {isChecked ? (
+                                <CheckSquare className="h-5 w-5" />
+                              ) : (
+                                <Square className="h-5 w-5 text-[var(--text-muted)]" />
+                              )}
+                            </span>
+
+                            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[var(--accent-tint)] text-[var(--accent-primary)] shrink-0">
+                              {rec.kind === "proforma" ? (
+                                <FileText className="h-5 w-5" />
+                              ) : (
+                                <FileUp className="h-5 w-5" />
+                              )}
+                            </span>
+
+                            <div className="min-w-0 flex-1 space-y-1">
+                              <div className="flex items-center gap-2 flex-wrap">
+                                <p className="text-sm font-semibold text-[var(--text-primary)] truncate">
+                                  {rec.title}
+                                </p>
+                                <Badge
+                                  variant={rec.kind === "proforma" ? "navy" : "blue"}
+                                >
+                                  {typeLabel}
+                                </Badge>
+                                {parentFolder && (
+                                  <Badge variant="neutral">
+                                    {parentFolder.acronym ?? parentFolder.name}
+                                  </Badge>
+                                )}
+                              </div>
+                              <p className="text-xs text-[var(--text-muted)] tabular-nums">
+                                {formatDateTimeStamp(rec.createdAt)}
+                                {parentFolder && parentFolder.acronym
+                                  ? ` · ${parentFolder.name}`
+                                  : ""}
+                              </p>
+                            </div>
+                          </CardContent>
+                        </Card>
                       </button>
                     );
                   }
 
                   return (
-                    <Link key={rec.id} href={targetHref} className="block">
-                      {cardBody}
-                    </Link>
+                    <Card key={rec.id} surface="elevated" interactive>
+                      <CardContent className="p-4 flex items-center gap-2.5 sm:gap-3">
+                        <Link
+                          href={targetHref}
+                          className="min-w-0 flex-1 flex items-start gap-3 active:scale-[0.99] transition-transform"
+                        >
+                          <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[var(--accent-tint)] text-[var(--accent-primary)] shrink-0">
+                            {rec.kind === "proforma" ? (
+                              <FileText className="h-5 w-5" />
+                            ) : (
+                              <FileUp className="h-5 w-5" />
+                            )}
+                          </span>
+
+                          <div className="min-w-0 flex-1 space-y-1">
+                            <div className="flex items-center gap-2 flex-wrap">
+                              <p className="text-sm font-semibold text-[var(--text-primary)] truncate">
+                                {rec.title}
+                              </p>
+                              <Badge
+                                variant={rec.kind === "proforma" ? "navy" : "blue"}
+                              >
+                                {typeLabel}
+                              </Badge>
+                              {parentFolder && (
+                                <Badge variant="neutral">
+                                  {parentFolder.acronym ?? parentFolder.name}
+                                </Badge>
+                              )}
+                            </div>
+                            <p className="text-xs text-[var(--text-muted)] tabular-nums truncate">
+                              {formatDateTimeStamp(rec.createdAt)}
+                              {parentFolder && parentFolder.acronym
+                                ? ` · ${parentFolder.name}`
+                                : ""}
+                            </p>
+                          </div>
+                        </Link>
+
+                        <Button
+                          type="button"
+                          size="sm"
+                          variant="outline"
+                          onClick={() => openMoveDateModal([rec.id], rec.createdAt)}
+                          aria-label={`Move ${rec.title} to another date`}
+                          className="shrink-0"
+                        >
+                          <CalendarClock className="h-3.5 w-3.5" />
+                          <span className="hidden sm:inline">Move</span>
+                        </Button>
+                      </CardContent>
+                    </Card>
                   );
                 })}
               </div>
@@ -687,11 +857,105 @@ export function CalendarTimeline() {
                 onWhatsAppShare={() => void handleShare("whatsapp")}
                 onNativeShare={() => void handleShare("native")}
                 onCopy={() => void handleCopySelected()}
+                onMoveDate={() => openMoveDateModal(Array.from(selectedIds))}
                 onRequestDelete={() => setConfirmingDelete(true)}
                 onCancelDelete={() => setConfirmingDelete(false)}
                 onConfirmDelete={() => void handleConfirmDeleteSelected()}
               />
             )}
+
+            {/* Move Items to Target Date Sheet */}
+            <BottomSheet
+              open={moveRecordIds.length > 0}
+              onClose={() => {
+                if (!movingRecords) setMoveRecordIds([]);
+              }}
+              title={
+                moveRecordIds.length === 1
+                  ? "Move Item to Another Date"
+                  : `Move ${moveRecordIds.length} Items to Another Date`
+              }
+              description="Updates each item's calendar date while keeping its time-of-day and encryption intact."
+            >
+              <form onSubmit={handleConfirmMoveDate} className="space-y-4">
+                <div className="space-y-1.5">
+                  <p className="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">
+                    Quick Pick
+                  </p>
+                  <div className="grid grid-cols-3 gap-2">
+                    {[
+                      { label: "Today", key: todayKey },
+                      { label: "Tomorrow", key: addDaysToDateKey(todayKey, 1) },
+                      { label: "Next Week", key: addDaysToDateKey(todayKey, 7) },
+                    ].map((preset) => {
+                      const active = moveTargetDateKey === preset.key;
+                      return (
+                        <button
+                          key={preset.label}
+                          type="button"
+                          onClick={() => setMoveTargetDateKey(preset.key)}
+                          className={`min-h-11 rounded-xl border px-3 py-2 text-xs font-semibold transition-colors cursor-pointer ${
+                            active
+                              ? "bg-[var(--accent-primary)] text-white border-[var(--accent-primary)]"
+                              : "bg-[var(--bg-surface)] text-[var(--text-primary)] border-[var(--border-subtle)] hover:bg-[var(--bg-surface-hover)]"
+                          }`}
+                        >
+                          <span className="block">{preset.label}</span>
+                          <span
+                            className={`block text-[10px] font-normal mt-0.5 ${
+                              active ? "text-white/80" : "text-[var(--text-muted)]"
+                            }`}
+                          >
+                            {formatDateKeyReadable(preset.key)}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                <div className="space-y-1.5">
+                  <label
+                    htmlFor="move-record-date-input"
+                    className="block text-sm font-medium text-[var(--text-primary)]"
+                  >
+                    Or Choose Any Date
+                  </label>
+                  <input
+                    id="move-record-date-input"
+                    type="date"
+                    value={moveTargetDateKey}
+                    onChange={(e) => setMoveTargetDateKey(e.target.value)}
+                    required
+                    className="min-h-12 w-full rounded-xl border border-[var(--border-default)] bg-[var(--bg-canvas)] px-3.5 text-base text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--border-focus)]"
+                  />
+                </div>
+
+                <div className="flex gap-2.5 pt-1">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    className="flex-1"
+                    disabled={movingRecords}
+                    onClick={() => setMoveRecordIds([])}
+                  >
+                    Cancel
+                  </Button>
+                  <Button
+                    type="submit"
+                    className="flex-1"
+                    isLoading={movingRecords}
+                    disabled={!isValidDateKey(moveTargetDateKey)}
+                  >
+                    <CalendarClock className="h-4 w-4" />
+                    Move to{" "}
+                    {isValidDateKey(moveTargetDateKey)
+                      ? formatDateKeyReadable(moveTargetDateKey)
+                      : "Date"}
+                  </Button>
+                </div>
+              </form>
+            </BottomSheet>
           </>
         )}
       </div>
