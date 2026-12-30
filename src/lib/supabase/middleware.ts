@@ -17,6 +17,20 @@ function matchesPrefix(pathname: string, prefixes: string[]): boolean {
 }
 
 export async function updateSession(request: NextRequest) {
+  const { pathname, searchParams } = request.nextUrl;
+
+  if (
+    pathname === "/" &&
+    (searchParams.has("code") || searchParams.get("type") === "recovery")
+  ) {
+    const callbackUrl = request.nextUrl.clone();
+    callbackUrl.pathname = "/auth/callback";
+    if (!callbackUrl.searchParams.has("next")) {
+      callbackUrl.searchParams.set("next", "/reset-password");
+    }
+    return NextResponse.redirect(callbackUrl);
+  }
+
   let supabaseResponse = NextResponse.next({ request });
 
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -46,8 +60,6 @@ export async function updateSession(request: NextRequest) {
   const {
     data: { user },
   } = await supabase.auth.getUser();
-
-  const { pathname } = request.nextUrl;
 
   if (!user && matchesPrefix(pathname, PROTECTED_PREFIXES)) {
     const loginUrl = request.nextUrl.clone();
