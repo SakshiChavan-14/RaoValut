@@ -4,6 +4,7 @@ import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
+  CalendarClock,
   ChevronRight,
   FileText,
   FileUp,
@@ -14,6 +15,7 @@ import {
   ShieldAlert,
 } from "lucide-react";
 import {
+  Badge,
   BottomSheet,
   Button,
   Input,
@@ -21,6 +23,10 @@ import {
 } from "@/components/ui";
 import { DestinationFolderPicker } from "@/components/layout/DestinationFolderPicker";
 import { useVaultSession } from "@/components/crypto/VaultSessionProvider";
+import {
+  formatDateKeyWithWeekday,
+  isValidDateKey,
+} from "@/lib/utils/calendarDate";
 import {
   STANDING_ORDER_SECTIONS,
   type SectionRoman,
@@ -35,6 +41,7 @@ interface QuickActionSheetProps {
   initialMode?: QuickActionMode;
   activeFolderId?: string | null;
   defaultSection?: SectionRoman;
+  targetDateKey?: string | null;
   onInitializeDirectory?: () => void;
 }
 
@@ -46,6 +53,7 @@ export function QuickActionSheet({
   initialMode = "menu",
   activeFolderId = null,
   defaultSection = "I",
+  targetDateKey = null,
   onInitializeDirectory,
 }: QuickActionSheetProps) {
   const router = useRouter();
@@ -108,13 +116,15 @@ export function QuickActionSheet({
   }, [submitting, onClose]);
 
   const isPreSeedBlocked = rawFolderCount === 0;
+  const activeDateKey = isValidDateKey(targetDateKey) ? targetDateKey : null;
 
   const handleOpenAddNote = () => {
     onClose();
-    const targetUrl = activeFolderId
-      ? `/vault/notes/new?folder=${encodeURIComponent(activeFolderId)}`
-      : "/vault/notes/new";
-    router.push(targetUrl);
+    const params = new URLSearchParams();
+    if (activeFolderId) params.set("folder", activeFolderId);
+    if (activeDateKey) params.set("date", activeDateKey);
+    const query = params.toString();
+    router.push(query ? `/vault/notes/new?${query}` : "/vault/notes/new");
   };
 
   const handleFolderSubmit = async (e: React.FormEvent) => {
@@ -211,8 +221,14 @@ export function QuickActionSheet({
         folderId: selectedFolderId,
         file: selectedFile,
         title: uploadTitle || selectedFile.name,
+        targetDateKey: activeDateKey,
       });
-      pushToast(`Encrypted & uploaded "${selectedFile.name}"`, "success");
+      pushToast(
+        activeDateKey
+          ? `Encrypted & scheduled "${selectedFile.name}" for ${formatDateKeyWithWeekday(activeDateKey)}`
+          : `Encrypted & uploaded "${selectedFile.name}"`,
+        "success"
+      );
       setSelectedFile(null);
       setUploadTitle("");
       onClose();
@@ -328,6 +344,16 @@ export function QuickActionSheet({
         </div>
       ) : mode === "upload" ? (
         <form onSubmit={handleUploadSubmit} className="space-y-4">
+          {activeDateKey && (
+            <div className="flex items-center justify-between gap-2 rounded-xl bg-[var(--accent-tint)] border border-[var(--accent-tint-strong)] px-3.5 py-2">
+              <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--accent-primary)]">
+                <CalendarClock className="h-3.5 w-3.5" />
+                Scheduled for: {formatDateKeyWithWeekday(activeDateKey)}
+              </span>
+              <Badge variant="blue">Calendar</Badge>
+            </div>
+          )}
+
           <DestinationFolderPicker
             folders={folders}
             activeFolderId={activeFolderId}

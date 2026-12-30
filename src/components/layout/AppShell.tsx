@@ -39,6 +39,8 @@ interface AppShellProps {
   subtitle?: string;
   activeFolderId?: string | null;
   defaultSection?: SectionRoman;
+  targetDateKey?: string | null;
+  actionRequest?: { mode: QuickActionMode; nonce: number } | null;
   children: React.ReactNode;
   headerAction?: React.ReactNode;
   onQuickActionInitialize?: () => void;
@@ -49,6 +51,8 @@ export function AppShell({
   subtitle,
   activeFolderId = null,
   defaultSection = "I",
+  targetDateKey = null,
+  actionRequest = null,
   children,
   headerAction,
   onQuickActionInitialize,
@@ -68,6 +72,12 @@ export function AppShell({
     setSheetMode(mode);
     setSheetOpen(true);
   }, []);
+
+  React.useEffect(() => {
+    if (actionRequest) {
+      openActions(actionRequest.mode);
+    }
+  }, [actionRequest, openActions]);
 
   const closeSheet = React.useCallback(() => {
     setSheetOpen(false);
@@ -223,6 +233,7 @@ export function AppShell({
         initialMode={sheetMode}
         activeFolderId={activeFolderId}
         defaultSection={defaultSection}
+        targetDateKey={targetDateKey}
         onInitializeDirectory={onQuickActionInitialize}
       />
     </div>
