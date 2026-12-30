@@ -627,9 +627,9 @@ export function VaultBrowser({
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               {STANDING_ORDER_SECTIONS.map((sec) => (
-                <Card key={sec.section} surface="muted">
+                <Card key={sec.section} surface="elevated" className="rounded-2xl">
                   <CardContent className="p-4 flex items-center gap-3.5">
-                    <span className="flex h-10 w-10 items-center justify-center rounded-[var(--radius-md)] bg-[var(--accent-primary)] text-white text-sm font-bold shrink-0">
+                    <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[var(--accent-primary)] text-white text-sm font-bold shrink-0">
                       {sec.section}
                     </span>
                     <div className="min-w-0 flex-1">
@@ -785,9 +785,9 @@ export function VaultBrowser({
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   {STANDING_ORDER_SECTIONS.map((sec) => (
-                    <Card key={sec.section} surface="muted">
+                    <Card key={sec.section} surface="elevated" className="rounded-2xl">
                       <CardContent className="p-4 flex items-center gap-3.5">
-                        <span className="flex h-11 w-11 items-center justify-center rounded-[var(--radius-md)] bg-[var(--accent-primary)] text-white text-sm font-bold shrink-0">
+                        <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-[var(--accent-primary)] text-white text-sm font-bold shrink-0">
                           {sec.section}
                         </span>
                         <div className="min-w-0 flex-1">
@@ -830,11 +830,11 @@ export function VaultBrowser({
                           key={folder.id}
                           type="button"
                           onClick={() => setActiveFolderId(folder.id)}
-                          className="text-left w-full"
+                          className="text-left w-full active:scale-[0.99] transition-transform cursor-pointer"
                         >
-                          <Card surface="muted" interactive>
+                          <Card surface="elevated" interactive>
                             <CardContent className="p-4 flex items-center gap-3.5">
-                              <span className="flex h-11 w-11 items-center justify-center rounded-[var(--radius-md)] bg-[var(--accent-tint)] text-[var(--accent-primary)] shrink-0">
+                              <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-[var(--accent-tint)] text-[var(--accent-primary)] shrink-0">
                                 <Folder className="h-5 w-5" />
                               </span>
                               <div className="min-w-0 flex-1">
@@ -954,7 +954,7 @@ export function VaultBrowser({
                                   void openRecordViewer(rec);
                                 }
                               }}
-                              className="w-full text-left cursor-pointer"
+                              className="w-full text-left active:scale-[0.99] transition-transform cursor-pointer"
                             >
                               <Card
                                 surface="elevated"
