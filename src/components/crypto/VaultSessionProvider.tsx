@@ -97,7 +97,7 @@ interface VaultSessionContextValue {
   createEncryptedProforma: (input: {
     folderId: string;
     title: string;
-    part: ProformaPart;
+    part?: ProformaPart | null;
     content: string;
     mimeType?: string;
   }) => Promise<VaultRecord>;
@@ -105,7 +105,7 @@ interface VaultSessionContextValue {
     recordId: string;
     title: string;
     content: string;
-    part?: ProformaPart;
+    part?: ProformaPart | null;
     mimeType?: string;
   }) => Promise<VaultRecord>;
   decryptRecordContent: (recordId: string) => Promise<DecryptedRecordPayload>;
@@ -764,18 +764,19 @@ export function VaultSessionProvider({
     async (input: {
       folderId: string;
       title: string;
-      part: ProformaPart;
+      part?: ProformaPart | null;
       content: string;
       mimeType?: string;
     }): Promise<VaultRecord> => {
       if (!user || !dek) {
-        throw new Error("Unlock your vault before creating proforma records.");
+        throw new Error("Unlock your vault before creating notes.");
       }
 
       const supabase = createClient();
       const titleEnc = await encryptString(dek, input.title);
       const bodyEnc = await encryptString(dek, input.content);
       const mimeType = input.mimeType ?? "text/html";
+      const partValue = input.part ?? null;
 
       const { data, error } = await supabase
         .from("vault_records")
@@ -784,7 +785,7 @@ export function VaultSessionProvider({
           user_id: user.id,
           folder_id: input.folderId,
           kind: "proforma",
-          proforma_part: input.part,
+          proforma_part: partValue,
           encrypted_title: titleEnc.ciphertext,
           title_iv: titleEnc.iv,
           encrypted_body: bodyEnc.ciphertext,
@@ -806,7 +807,7 @@ export function VaultSessionProvider({
         title: input.title,
         mimeType: row.mime_type,
         sizeBytes: row.size_bytes,
-        proformaPart: input.part,
+        proformaPart: row.proforma_part ?? undefined,
         updatedAt: row.updated_at,
         encrypted: true,
       };
@@ -819,7 +820,7 @@ export function VaultSessionProvider({
       recordId: string;
       title: string;
       content: string;
-      part?: ProformaPart;
+      part?: ProformaPart | null;
       mimeType?: string;
     }): Promise<VaultRecord> => {
       if (!user || !dek) {
@@ -867,7 +868,8 @@ export function VaultSessionProvider({
           updatedFileIv = iv;
         }
 
-        const nextPart = input.part ?? existing.proforma_part ?? "part-1-background";
+        const nextPart =
+          input.part !== undefined ? input.part : existing.proforma_part;
         const { data, error } = await supabase
           .from("vault_records")
           .update({

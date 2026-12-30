@@ -52,19 +52,22 @@ export const proformaSchema = z.object({
   title: z
     .string()
     .trim()
-    .min(2, "Record title is required")
+    .min(2, "Note title is required")
     .max(120, "Title must be 120 characters or fewer"),
-  part: z.enum([
-    "part-1-background",
-    "part-2-office-bearers",
-    "part-3-leader-dossiers",
-    "part-4-running-notes",
-  ]),
+  part: z
+    .enum([
+      "part-1-background",
+      "part-2-office-bearers",
+      "part-3-leader-dossiers",
+      "part-4-running-notes",
+    ])
+    .nullable()
+    .optional(),
   content: z
     .string()
     .trim()
-    .min(1, "Proforma notes cannot be empty")
-    .max(100000, "Record exceeds maximum note length"),
+    .min(1, "Note content cannot be empty")
+    .max(100000, "Note exceeds maximum length"),
 });
 
 export const passphraseSchema = z.object({
