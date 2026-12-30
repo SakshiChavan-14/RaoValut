@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import { BrandMark } from "@/components/layout/BrandMark";
 import { LandingPhoneMockup } from "@/components/features/LandingPhoneMockup";
+import { LandingRecoveryRedirect } from "@/components/features/LandingRecoveryRedirect";
 import { Badge } from "@/components/ui/Badge";
 import { Card, CardContent } from "@/components/ui/Card";
 
@@ -24,6 +25,7 @@ const WAVEFORM_HEIGHTS = [38, 68, 52, 92, 64, 84, 46, 76, 58, 96, 50, 72] as con
 export default function HomePage() {
   return (
     <div className="min-h-dvh bg-[var(--bg-canvas)] text-[var(--text-primary)] flex flex-col">
+      <LandingRecoveryRedirect />
       {/* Top Header */}
       <header className="pt-safe border-b border-[var(--border-subtle)] bg-[var(--bg-canvas)]/95 backdrop-blur-md sticky top-0 z-20">
         <div className="mx-auto max-w-5xl px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
