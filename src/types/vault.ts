@@ -29,6 +29,7 @@ export interface VaultRecord {
   mimeType: string;
   sizeBytes: number;
   proformaPart?: ProformaPart;
+  createdAt: string;
   updatedAt: string;
   encrypted: boolean;
 }

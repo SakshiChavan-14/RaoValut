@@ -284,6 +284,7 @@ export function VaultSessionProvider({
               mimeType: row.mime_type,
               sizeBytes: row.size_bytes,
               proformaPart: row.proforma_part ?? undefined,
+              createdAt: row.created_at,
               updatedAt: row.updated_at,
               encrypted: true,
             };
@@ -753,6 +754,7 @@ export function VaultSessionProvider({
         title: displayTitle,
         mimeType: row.mime_type,
         sizeBytes: row.size_bytes,
+        createdAt: row.created_at,
         updatedAt: row.updated_at,
         encrypted: true,
       };
@@ -808,6 +810,7 @@ export function VaultSessionProvider({
         mimeType: row.mime_type,
         sizeBytes: row.size_bytes,
         proformaPart: row.proforma_part ?? undefined,
+        createdAt: row.created_at,
         updatedAt: row.updated_at,
         encrypted: true,
       };
@@ -903,6 +906,7 @@ export function VaultSessionProvider({
           mimeType: row.mime_type,
           sizeBytes: row.size_bytes,
           proformaPart: row.proforma_part ?? undefined,
+          createdAt: row.created_at,
           updatedAt: row.updated_at,
           encrypted: true,
         };
@@ -954,6 +958,7 @@ export function VaultSessionProvider({
         title: input.title,
         mimeType: row.mime_type,
         sizeBytes: row.size_bytes,
+        createdAt: row.created_at,
         updatedAt: row.updated_at,
         encrypted: true,
       };
@@ -1068,6 +1073,7 @@ export function VaultSessionProvider({
         mimeType: row.mime_type,
         sizeBytes: row.size_bytes,
         proformaPart: row.proforma_part ?? undefined,
+        createdAt: row.created_at,
         updatedAt: row.updated_at,
         encrypted: true,
       };
