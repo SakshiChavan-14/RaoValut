@@ -32,8 +32,10 @@ import {
 } from "@/components/ui";
 import { createClient, hasSupabaseEnv } from "@/lib/supabase/client";
 import {
+  clearCachedUserAvatar,
   getUserProfileInfo,
-  resizeImageToAvatarDataUrl,
+  resizeImageToAvatarBlob,
+  useUserAvatarUrl,
 } from "@/lib/utils/profile";
 
 export default function SettingsPage() {
@@ -53,18 +55,35 @@ export default function SettingsPage() {
   const [checkingUpdate, setCheckingUpdate] = React.useState(false);
 
   const profile = React.useMemo(() => getUserProfileInfo(user), [user]);
+  const storedAvatarUrl = useUserAvatarUrl(user);
   const [displayName, setDisplayName] = React.useState(profile.fullName);
-  const [avatarPreview, setAvatarPreview] = React.useState<string | null>(
-    profile.avatarUrl
+  const [pendingAvatarBlob, setPendingAvatarBlob] = React.useState<Blob | null>(
+    null
   );
+  const [pendingPreviewUrl, setPendingPreviewUrl] = React.useState<string | null>(
+    null
+  );
+  const [removeAvatarRequested, setRemoveAvatarRequested] = React.useState(false);
   const [savingProfile, setSavingProfile] = React.useState(false);
   const [processingAvatar, setProcessingAvatar] = React.useState(false);
   const avatarInputRef = React.useRef<HTMLInputElement | null>(null);
+  const pendingPreviewRef = React.useRef<string | null>(null);
 
   React.useEffect(() => {
     setDisplayName(profile.fullName);
-    setAvatarPreview(profile.avatarUrl);
-  }, [profile.fullName, profile.avatarUrl]);
+  }, [profile.fullName]);
+
+  React.useEffect(() => {
+    return () => {
+      if (pendingPreviewRef.current) {
+        URL.revokeObjectURL(pendingPreviewRef.current);
+      }
+    };
+  }, []);
+
+  const displayedAvatarUrl = removeAvatarRequested
+    ? null
+    : (pendingPreviewUrl ?? storedAvatarUrl);
 
   const handleAvatarFileChange = async (
     e: React.ChangeEvent<HTMLInputElement>
@@ -75,8 +94,15 @@ export default function SettingsPage() {
 
     setProcessingAvatar(true);
     try {
-      const resized = await resizeImageToAvatarDataUrl(file, 160, 0.84);
-      setAvatarPreview(resized);
+      const resizedBlob = await resizeImageToAvatarBlob(file, 160, 0.84);
+      if (pendingPreviewRef.current) {
+        URL.revokeObjectURL(pendingPreviewRef.current);
+      }
+      const nextPreviewUrl = URL.createObjectURL(resizedBlob);
+      pendingPreviewRef.current = nextPreviewUrl;
+      setPendingAvatarBlob(resizedBlob);
+      setPendingPreviewUrl(nextPreviewUrl);
+      setRemoveAvatarRequested(false);
       pushToast('Photo compressed & ready — tap "Save Profile" to apply', "info");
     } catch (err) {
       pushToast(
@@ -86,6 +112,16 @@ export default function SettingsPage() {
     } finally {
       setProcessingAvatar(false);
     }
+  };
+
+  const handleRemoveAvatar = () => {
+    if (pendingPreviewRef.current) {
+      URL.revokeObjectURL(pendingPreviewRef.current);
+      pendingPreviewRef.current = null;
+    }
+    setPendingAvatarBlob(null);
+    setPendingPreviewUrl(null);
+    setRemoveAvatarRequested(true);
   };
 
   const handleSaveProfile = async (e: React.FormEvent) => {
@@ -101,13 +137,51 @@ export default function SettingsPage() {
     setSavingProfile(true);
     try {
       const supabase = createClient();
+      let nextAvatarPath = profile.avatarPath;
+      let nextAvatarUpdatedAt = profile.avatarUpdatedAt;
+
+      if (pendingAvatarBlob) {
+        const storagePath = `${user.id}/avatar.jpg`;
+        const uploadBlob = new Blob([await pendingAvatarBlob.arrayBuffer()], {
+          type: "application/octet-stream",
+        });
+        const { error: uploadError } = await supabase.storage
+          .from("vault-files")
+          .upload(storagePath, uploadBlob, {
+            upsert: true,
+            contentType: "application/octet-stream",
+          });
+        if (uploadError) throw uploadError;
+        nextAvatarPath = storagePath;
+        nextAvatarUpdatedAt = Date.now();
+      } else if (removeAvatarRequested) {
+        if (profile.avatarPath) {
+          await supabase.storage
+            .from("vault-files")
+            .remove([profile.avatarPath]);
+        }
+        clearCachedUserAvatar(user.id);
+        nextAvatarPath = null;
+        nextAvatarUpdatedAt = Date.now();
+      }
+
       const { error } = await supabase.auth.updateUser({
         data: {
           full_name: trimmedName,
-          avatar_data_url: avatarPreview ?? null,
+          avatar_path: nextAvatarPath,
+          avatar_updated_at: nextAvatarUpdatedAt,
+          avatar_data_url: null,
         },
       });
       if (error) throw error;
+
+      if (pendingPreviewRef.current) {
+        URL.revokeObjectURL(pendingPreviewRef.current);
+        pendingPreviewRef.current = null;
+      }
+      setPendingAvatarBlob(null);
+      setPendingPreviewUrl(null);
+      setRemoveAvatarRequested(false);
       pushToast("Profile updated", "success");
     } catch (err) {
       pushToast(
@@ -162,17 +236,17 @@ export default function SettingsPage() {
             <CardHeader>
               <CardTitle>User Profile</CardTitle>
               <CardDescription>
-                Stored in your encrypted account session metadata — shown in your Vault greeting header.
+                Avatar photo is stored in your private Storage space so session cookies stay lightweight.
               </CardDescription>
             </CardHeader>
             <CardContent>
               <form onSubmit={handleSaveProfile} className="space-y-4">
                 <div className="flex flex-col sm:flex-row sm:items-center gap-4">
                   <div className="relative h-18 w-18 rounded-full overflow-hidden border-2 border-[var(--border-subtle)] bg-[#172B4D] text-white flex items-center justify-center text-lg font-bold shrink-0 shadow-[var(--shadow-xs)]">
-                    {avatarPreview ? (
+                    {displayedAvatarUrl ? (
                       // eslint-disable-next-line @next/next/no-img-element
                       <img
-                        src={avatarPreview}
+                        src={displayedAvatarUrl}
                         alt={displayName || profile.displayName}
                         className="h-full w-full object-cover"
                       />
@@ -199,14 +273,14 @@ export default function SettingsPage() {
                         onClick={() => avatarInputRef.current?.click()}
                       >
                         <Camera className="h-3.5 w-3.5" />
-                        {avatarPreview ? "Change Photo" : "Upload Photo"}
+                        {displayedAvatarUrl ? "Change Photo" : "Upload Photo"}
                       </Button>
-                      {avatarPreview && (
+                      {displayedAvatarUrl && (
                         <Button
                           type="button"
                           size="sm"
                           variant="ghost"
-                          onClick={() => setAvatarPreview(null)}
+                          onClick={handleRemoveAvatar}
                         >
                           <Trash2 className="h-3.5 w-3.5 text-[var(--status-danger)]" />
                           Remove
@@ -214,7 +288,7 @@ export default function SettingsPage() {
                       )}
                     </div>
                     <p className="text-xs text-[var(--text-muted)]">
-                      Resized locally on-device to 160×160 JPEG before saving.
+                      Resized locally on-device to 160×160 JPEG and stored in private Storage.
                     </p>
                   </div>
                 </div>

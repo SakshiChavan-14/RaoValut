@@ -1,6 +1,8 @@
 "use client";
 
+import * as React from "react";
 import type { User } from "@supabase/supabase-js";
+import { createClient, hasSupabaseEnv } from "@/lib/supabase/client";
 
 export interface UserProfileInfo {
   fullName: string;
@@ -8,7 +10,31 @@ export interface UserProfileInfo {
   firstName: string;
   email: string;
   initials: string;
-  avatarUrl: string | null;
+  avatarPath: string | null;
+  avatarUpdatedAt: number | null;
+}
+
+interface CachedAvatarEntry {
+  cacheKey: string;
+  blobUrl: string;
+}
+
+const avatarUrlCache = new Map<string, CachedAvatarEntry>();
+
+export function clearCachedUserAvatar(userId?: string): void {
+  if (userId) {
+    const existing = avatarUrlCache.get(userId);
+    if (existing) {
+      URL.revokeObjectURL(existing.blobUrl);
+      avatarUrlCache.delete(userId);
+    }
+    return;
+  }
+
+  for (const entry of avatarUrlCache.values()) {
+    URL.revokeObjectURL(entry.blobUrl);
+  }
+  avatarUrlCache.clear();
 }
 
 export function getTimeBasedGreeting(date: Date = new Date()): string {
@@ -22,12 +48,15 @@ export function getUserProfileInfo(user: User | null): UserProfileInfo {
   const meta = (user?.user_metadata ?? {}) as Record<string, unknown>;
   const rawFullName =
     typeof meta.full_name === "string" ? meta.full_name.trim() : "";
-  const rawAvatarDataUrl =
-    typeof meta.avatar_data_url === "string" && meta.avatar_data_url.trim()
-      ? meta.avatar_data_url.trim()
-      : typeof meta.avatar_url === "string" && meta.avatar_url.trim()
-        ? meta.avatar_url.trim()
-        : null;
+  const rawAvatarPath =
+    typeof meta.avatar_path === "string" && meta.avatar_path.trim()
+      ? meta.avatar_path.trim()
+      : null;
+  const rawAvatarUpdatedAt =
+    typeof meta.avatar_updated_at === "number" &&
+    Number.isFinite(meta.avatar_updated_at)
+      ? meta.avatar_updated_at
+      : null;
 
   const email = user?.email?.trim() ?? "";
   const emailHandle = email ? email.split("@")[0] ?? "" : "";
@@ -52,19 +81,20 @@ export function getUserProfileInfo(user: User | null): UserProfileInfo {
     firstName,
     email,
     initials,
-    avatarUrl: rawAvatarDataUrl,
+    avatarPath: rawAvatarPath,
+    avatarUpdatedAt: rawAvatarUpdatedAt,
   };
 }
 
 /**
- * Center-crops and resizes a selected image client-side to a 160x160 JPEG
- * data URL so it fits cleanly inside Supabase Auth user_metadata.
+ * Center-crops and resizes a selected image client-side to a 160x160 JPEG Blob
+ * suitable for storing inside the private vault-files Supabase Storage bucket.
  */
-export async function resizeImageToAvatarDataUrl(
+export async function resizeImageToAvatarBlob(
   file: File,
   targetSize = 160,
   quality = 0.84
-): Promise<string> {
+): Promise<Blob> {
   if (!file.type.startsWith("image/")) {
     throw new Error("Select a valid image file (PNG, JPG, or WEBP).");
   }
@@ -101,8 +131,82 @@ export async function resizeImageToAvatarDataUrl(
     const sy = Math.max(0, (img.height - side) / 2);
 
     ctx.drawImage(img, sx, sy, side, side, 0, 0, targetSize, targetSize);
-    return canvas.toDataURL("image/jpeg", quality);
+
+    const blob = await new Promise<Blob | null>((resolve) => {
+      canvas.toBlob((result) => resolve(result), "image/jpeg", quality);
+    });
+    if (!blob) {
+      throw new Error("Failed to encode compressed JPEG avatar.");
+    }
+    return blob;
   } finally {
     URL.revokeObjectURL(objectUrl);
   }
+}
+
+/**
+ * Downloads and caches the user's private avatar from vault-files into an
+ * in-memory blob URL whenever user_metadata.avatar_path is configured.
+ */
+export function useUserAvatarUrl(user: User | null): string | null {
+  const { avatarPath, avatarUpdatedAt } = getUserProfileInfo(user);
+  const userId = user?.id ?? null;
+  const cacheKey =
+    userId && avatarPath ? `${avatarPath}:${avatarUpdatedAt ?? 0}` : null;
+
+  const [avatarUrl, setAvatarUrl] = React.useState<string | null>(() => {
+    if (!userId || !cacheKey) return null;
+    const cached = avatarUrlCache.get(userId);
+    return cached?.cacheKey === cacheKey ? cached.blobUrl : null;
+  });
+
+  React.useEffect(() => {
+    if (!userId || !avatarPath || !cacheKey || !hasSupabaseEnv()) {
+      if (userId && !avatarPath) {
+        clearCachedUserAvatar(userId);
+      }
+      setAvatarUrl(null);
+      return;
+    }
+
+    const cached = avatarUrlCache.get(userId);
+    if (cached && cached.cacheKey === cacheKey) {
+      setAvatarUrl(cached.blobUrl);
+      return;
+    }
+
+    let cancelled = false;
+    const supabase = createClient();
+
+    supabase.storage
+      .from("vault-files")
+      .download(avatarPath)
+      .then(async ({ data, error }) => {
+        if (cancelled || error || !data) {
+          if (!cancelled) setAvatarUrl(null);
+          return;
+        }
+        const buffer = await data.arrayBuffer();
+        if (cancelled) return;
+
+        const jpegBlob = new Blob([buffer], { type: "image/jpeg" });
+        const blobUrl = URL.createObjectURL(jpegBlob);
+
+        const prev = avatarUrlCache.get(userId);
+        if (prev && prev.blobUrl !== blobUrl) {
+          URL.revokeObjectURL(prev.blobUrl);
+        }
+        avatarUrlCache.set(userId, { cacheKey, blobUrl });
+        setAvatarUrl(blobUrl);
+      })
+      .catch(() => {
+        if (!cancelled) setAvatarUrl(null);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [userId, avatarPath, cacheKey]);
+
+  return avatarUrl;
 }
