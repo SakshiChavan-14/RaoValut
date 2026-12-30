@@ -269,8 +269,8 @@ export function SearchExplorer() {
             }
             description={
               hasQuery
-                ? "Try an organization acronym, folder name, record title, Proforma part, or file type (e.g., PDF)."
-                : "Upload a document or create a Proforma record using the + button to see it here."
+                ? "Try an organization acronym, folder name, record title, note section, or file type (e.g., PDF)."
+                : "Upload a document or add a Note using the + button to see it here."
             }
           />
         ) : (
@@ -296,7 +296,7 @@ export function SearchExplorer() {
                     : undefined;
                   const typeLabel =
                     record.kind === "proforma"
-                      ? partInfo?.shortLabel ?? "Proforma"
+                      ? partInfo?.shortLabel ?? "General"
                       : getFriendlyFileType(record.mimeType);
 
                   return (
@@ -327,7 +327,7 @@ export function SearchExplorer() {
                                 }
                               >
                                 {record.kind === "proforma"
-                                  ? `Proforma · ${typeLabel}`
+                                  ? `Note · ${typeLabel}`
                                   : typeLabel}
                               </Badge>
                               {parentFolder?.acronym && (

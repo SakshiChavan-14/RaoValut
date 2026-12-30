@@ -630,7 +630,7 @@ export function VaultBrowser({
                   <section aria-label="Encrypted records" className="space-y-3">
                     <div className="flex items-center justify-between">
                       <h2 className="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">
-                        Documents &amp; Proformas ({currentRecords.length})
+                        Documents &amp; Notes ({currentRecords.length})
                       </h2>
                       <div className="flex items-center gap-2">
                         <Button
@@ -644,17 +644,15 @@ export function VaultBrowser({
                           <Upload className="h-3.5 w-3.5" />
                           Upload
                         </Button>
-                        <Button
-                          size="sm"
-                          variant="primary"
-                          onClick={() => {
-                            setSheetMode("proforma");
-                            setSheetOpen(true);
-                          }}
+                        <Link
+                          href={`/vault/notes/new?folder=${encodeURIComponent(
+                            activeFolderId
+                          )}`}
+                          className="inline-flex items-center justify-center gap-1.5 min-h-10 px-3.5 rounded-[var(--radius-sm)] bg-[var(--accent-primary)] text-white text-sm font-semibold hover:bg-[var(--accent-primary-hover)] shadow-[var(--shadow-xs)] transition-colors"
                         >
                           <FileText className="h-3.5 w-3.5" />
-                          Proforma
-                        </Button>
+                          Add Note
+                        </Link>
                       </div>
                     </div>
 
@@ -662,7 +660,7 @@ export function VaultBrowser({
                       <EmptyState
                         icon={<FileText className="h-5 w-5" />}
                         title="No records in this folder yet"
-                        description="Upload an encrypted PDF, image, or Word document, or create a standardized Part-1 to Part-4 proforma note."
+                        description="Upload an encrypted PDF, image, or Word document, or write a rich encrypted note."
                         action={
                           <Button
                             size="sm"
@@ -706,7 +704,10 @@ export function VaultBrowser({
                                       {rec.title}
                                     </p>
                                     <p className="text-xs text-[var(--text-muted)] tabular-nums">
-                                      {partInfo ? partInfo.label : rec.mimeType} ·{" "}
+                                      {rec.kind === "proforma"
+                                        ? partInfo?.label ?? "General Note"
+                                        : rec.mimeType}{" "}
+                                      ·{" "}
                                       {Math.max(1, Math.round(rec.sizeBytes / 1024))}{" "}
                                       KB
                                     </p>
