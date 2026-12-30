@@ -4,6 +4,7 @@ import * as React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
+  Calendar,
   FolderLock,
   Search,
   ShieldCheck,
@@ -28,6 +29,7 @@ interface NavItem {
 const NAV_ITEMS: readonly NavItem[] = [
   { href: "/vault", label: "Vault", icon: FolderLock },
   { href: "/search", label: "Search", icon: Search },
+  { href: "/calendar", label: "Calendar", icon: Calendar },
   { href: "/security", label: "Security", icon: ShieldCheck },
   { href: "/settings", label: "Settings", icon: SlidersHorizontal },
 ] as const;
@@ -176,7 +178,7 @@ export function AppShell({
         aria-label="Mobile bottom navigation"
         className="md:hidden fixed bottom-0 inset-x-0 z-30 pb-safe bg-[var(--bg-canvas)]/95 backdrop-blur-md border-t border-[var(--border-subtle)] shadow-[var(--shadow-xs)]"
       >
-        <div className="grid grid-cols-4 h-[var(--bottomnav-height)] px-2">
+        <div className="grid grid-cols-5 h-[var(--bottomnav-height)] px-1">
           {NAV_ITEMS.map((item) => {
             const Icon = item.icon;
             const active =
@@ -194,13 +196,13 @@ export function AppShell({
               >
                 <span
                   className={cn(
-                    "flex h-7 w-12 items-center justify-center rounded-full transition-colors",
+                    "flex h-7 w-10 items-center justify-center rounded-full transition-colors",
                     active && "bg-[var(--accent-tint)]"
                   )}
                 >
-                  <Icon className="h-[19px] w-[19px]" />
+                  <Icon className="h-[18px] w-[18px]" />
                 </span>
-                <span className="text-[11px] font-semibold tracking-tight">
+                <span className="text-[10.5px] font-semibold tracking-tight truncate max-w-full px-0.5">
                   {item.label}
                 </span>
               </Link>
