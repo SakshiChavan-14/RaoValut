@@ -56,6 +56,10 @@ export function AppShell({
   const pathname = usePathname();
   const { vaultStatus } = useVaultSession();
   const isVaultUnlocked = vaultStatus === "unlocked";
+  const showFloatingAction =
+    (pathname === "/vault" || pathname === "/calendar") &&
+    !pathname.startsWith("/vault/editor") &&
+    !pathname.startsWith("/vault/notes/new");
 
   const [sheetOpen, setSheetOpen] = React.useState(false);
   const [sheetMode, setSheetMode] = React.useState<QuickActionMode>("menu");
@@ -154,15 +158,6 @@ export function AppShell({
                   {isVaultUnlocked ? "Unlocked" : "Locked"}
                 </Badge>
               </Link>
-              <Button
-                variant="primary"
-                size="icon"
-                onClick={() => openActions("menu")}
-                aria-label="Create or upload"
-                className="md:hidden h-10 w-10 min-h-10 min-w-10 rounded-full active:scale-95 transition-transform"
-              >
-                <Plus className="h-5 w-5" />
-              </Button>
             </div>
           </div>
         </header>
@@ -210,6 +205,17 @@ export function AppShell({
           })}
         </div>
       </nav>
+
+      {showFloatingAction && (
+        <button
+          type="button"
+          onClick={() => openActions("menu")}
+          aria-label="Create or upload"
+          className="fixed right-4 bottom-[calc(4.75rem+env(safe-area-inset-bottom,0px))] md:bottom-8 md:right-8 z-30 flex w-14 h-14 items-center justify-center rounded-full bg-[#172B4D] text-white hover:bg-[#0F1F3A] shadow-lg shadow-slate-900/25 active:scale-95 transition-transform cursor-pointer"
+        >
+          <Plus className="h-6 w-6" />
+        </button>
+      )}
 
       <QuickActionSheet
         open={sheetOpen}

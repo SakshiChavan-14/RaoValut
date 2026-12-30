@@ -46,7 +46,7 @@ export function RecordMultiSelectBar({
     <div
       role="region"
       aria-label="Selected items actions"
-      className={`sticky ${bottomOffsetClass} z-20 rounded-[var(--radius-lg)] bg-[#172B4D] text-white p-3.5 shadow-[var(--shadow-modal)] border border-white/15 animate-sheet-up`}
+      className={`sticky ${bottomOffsetClass} z-40 rounded-[var(--radius-lg)] bg-[#172B4D] text-white p-3.5 shadow-[var(--shadow-modal)] border border-white/15 animate-sheet-up`}
     >
       {confirmingDelete ? (
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
