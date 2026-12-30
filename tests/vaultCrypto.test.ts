@@ -7,9 +7,11 @@ import {
   deriveWrappingKey,
   encryptBuffer,
   encryptString,
+  exportRawDEK,
   fromBase64,
   generateDEK,
   generateRecoveryKey,
+  importRawDEK,
   normalizeRecoveryKey,
   randomBytes,
   toBase64,
@@ -106,4 +108,16 @@ test("base64 helpers and recovery key normalization round-trip cleanly", () => {
   const normalized = normalizeRecoveryKey(`  ${generated.toLowerCase()}  `);
   assert.equal(normalized.length, 24);
   assert.match(normalized, /^[A-Z0-9]{24}$/);
+});
+
+test("exportRawDEK and importRawDEK preserve AES-GCM encryption across session reload", async () => {
+  const dek = await generateDEK();
+  const rawKeyB64 = await exportRawDEK(dek);
+  const restored = await importRawDEK(rawKeyB64);
+
+  const secret = "Persistent session DEK payload";
+  const encrypted = await encryptString(dek, secret);
+  const decrypted = await decryptString(restored, encrypted.ciphertext, encrypted.iv);
+  assert.equal(decrypted, secret);
+  assert.equal(restored.extractable, true);
 });

@@ -104,6 +104,22 @@ export async function generateDEK(): Promise<CryptoKey> {
   );
 }
 
+export async function exportRawDEK(dek: CryptoKey): Promise<string> {
+  const raw = await crypto.subtle.exportKey("raw", dek);
+  return toBase64(new Uint8Array(raw));
+}
+
+export async function importRawDEK(rawKeyB64: string): Promise<CryptoKey> {
+  const rawBytes = fromBase64(rawKeyB64);
+  return crypto.subtle.importKey(
+    "raw",
+    rawBytes,
+    { name: "AES-GCM", length: AES_KEY_BITS },
+    true,
+    ["encrypt", "decrypt"]
+  );
+}
+
 export async function wrapDEK(
   dek: CryptoKey,
   wrappingKey: CryptoKey
