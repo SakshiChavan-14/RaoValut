@@ -92,7 +92,8 @@ interface VaultSessionContextValue {
   createCustomFolder: (input: {
     name: string;
     acronym?: string;
-    section: SectionRoman;
+    section?: SectionRoman | "root";
+    parentSection?: SectionRoman | "root";
     parentId?: string | null;
   }) => Promise<VaultFolder>;
   uploadEncryptedDocument: (input: {
@@ -232,7 +233,7 @@ export function VaultSessionProvider({
 
     const {
       data: { subscription },
-    } = supabase.auth.onAuthStateChange((_event, session) => {
+    } = supabase.auth.onAuthStateChange((event, session) => {
       const nextUser = session?.user ?? null;
       setUser(nextUser);
       setAuthLoading(false);
@@ -245,7 +246,7 @@ export function VaultSessionProvider({
         setFolders([]);
         setRecords([]);
         setVaultStatus("signed_out");
-      } else {
+      } else if (event !== "USER_UPDATED") {
         void loadKeyringAndRawData(nextUser);
       }
     });
@@ -759,7 +760,8 @@ export function VaultSessionProvider({
     async (input: {
       name: string;
       acronym?: string;
-      section: SectionRoman;
+      section?: SectionRoman | "root";
+      parentSection?: SectionRoman | "root";
       parentId?: string | null;
     }): Promise<VaultFolder> => {
       if (!user || !dek) {
@@ -770,6 +772,13 @@ export function VaultSessionProvider({
           "Initialize Standing Order 11 folders before creating custom folders."
         );
       }
+
+      const requestedSection = input.parentSection ?? input.section ?? "I";
+      const isRootPlacement =
+        requestedSection === "root" || input.parentId === "root";
+      const dbSection: SectionRoman =
+        requestedSection === "root" ? "I" : requestedSection;
+      const resolvedParentId = isRootPlacement ? null : (input.parentId ?? null);
 
       const supabase = createClient();
       const nameEnc = await encryptString(dek, input.name);
@@ -782,8 +791,8 @@ export function VaultSessionProvider({
         .insert({
           id: crypto.randomUUID(),
           user_id: user.id,
-          parent_id: input.parentId ?? null,
-          section: input.section,
+          parent_id: resolvedParentId,
+          section: dbSection,
           code: "CUSTOM",
           encrypted_name: nameEnc.ciphertext,
           name_iv: nameEnc.iv,

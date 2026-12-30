@@ -7,6 +7,11 @@ export const loginSchema = z.object({
 
 export const signupSchema = z
   .object({
+    fullName: z
+      .string()
+      .trim()
+      .max(80, "Name must be 80 characters or fewer")
+      .optional(),
     email: z.string().trim().email("Enter a valid email address"),
     password: z
       .string()
@@ -45,7 +50,7 @@ export const customFolderSchema = z.object({
     .trim()
     .max(16, "Acronym must be 16 characters or fewer")
     .optional(),
-  section: z.enum(["I", "II", "III", "IV"]),
+  section: z.enum(["I", "II", "III", "IV", "root"]),
 });
 
 export const proformaSchema = z.object({
