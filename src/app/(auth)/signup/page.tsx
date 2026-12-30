@@ -3,7 +3,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowRight, CheckCircle2, Eye, EyeOff, Lock, Mail } from "lucide-react";
+import { ArrowRight, CheckCircle2, Eye, EyeOff, Lock, Mail, User } from "lucide-react";
 import { Badge, Button, Input, useToast } from "@/components/ui";
 import { createClient, hasSupabaseEnv } from "@/lib/supabase/client";
 import { signupSchema } from "@/lib/validation/vault";
@@ -12,6 +12,7 @@ export default function SignupPage() {
   const router = useRouter();
   const { pushToast } = useToast();
 
+  const [fullName, setFullName] = React.useState("");
   const [email, setEmail] = React.useState("");
   const [password, setPassword] = React.useState("");
   const [confirmPassword, setConfirmPassword] = React.useState("");
@@ -24,7 +25,12 @@ export default function SignupPage() {
     e.preventDefault();
     setError(null);
 
-    const parsed = signupSchema.safeParse({ email, password, confirmPassword });
+    const parsed = signupSchema.safeParse({
+      fullName: fullName || undefined,
+      email,
+      password,
+      confirmPassword,
+    });
     if (!parsed.success) {
       setError(parsed.error.issues[0]?.message ?? "Check your details.");
       return;
@@ -48,6 +54,9 @@ export default function SignupPage() {
         password: parsed.data.password,
         options: {
           emailRedirectTo: `${origin}/auth/callback?next=/security`,
+          ...(parsed.data.fullName
+            ? { data: { full_name: parsed.data.fullName } }
+            : {}),
         },
       });
 
@@ -110,6 +119,16 @@ export default function SignupPage() {
       </div>
 
       <form onSubmit={handleSubmit} className="space-y-5" noValidate>
+        <Input
+          label="Full Name (Optional)"
+          type="text"
+          autoComplete="name"
+          placeholder="e.g., Dr. R. Sharma"
+          value={fullName}
+          onChange={(e) => setFullName(e.target.value)}
+          leadingIcon={<User className="h-4 w-4" />}
+        />
+
         <Input
           label="Email Address"
           type="email"

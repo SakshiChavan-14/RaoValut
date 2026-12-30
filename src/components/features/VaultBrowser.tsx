@@ -17,6 +17,7 @@ import {
   Lock,
   Printer,
   Search,
+  ShieldCheck,
   Sparkles,
   Square,
   Trash2,
@@ -59,6 +60,10 @@ import {
   getShortRecordTypeLabel,
   shareVaultRecords,
 } from "@/lib/utils/shareRecords";
+import {
+  getTimeBasedGreeting,
+  getUserProfileInfo,
+} from "@/lib/utils/profile";
 import type { TemplateLoadResult } from "@/lib/templates/loader";
 import {
   PROFORMA_PARTS,
@@ -81,6 +86,7 @@ export function VaultBrowser({
   const router = useRouter();
   const { pushToast } = useToast();
   const {
+    user,
     vaultStatus,
     folders,
     records,
@@ -91,6 +97,12 @@ export function VaultBrowser({
     decryptRecordContent,
     deleteRecord,
   } = useVaultSession();
+
+  const [greeting, setGreeting] = React.useState("Welcome back");
+  React.useEffect(() => {
+    setGreeting(getTimeBasedGreeting());
+  }, []);
+  const profile = React.useMemo(() => getUserProfileInfo(user), [user]);
 
   const [activeFolderId, setActiveFolderId] = React.useState<string | null>(
     initialFolderId
@@ -521,7 +533,9 @@ export function VaultBrowser({
       title={activeFolder ? activeFolder.name : "Vault Directory"}
       subtitle={
         activeFolder
-          ? `Section ${activeFolder.section} · ${currentSubfolders.length} subfolders`
+          ? activeFolder.parentId === null && activeFolder.isCustom
+            ? `Top-Level Folder · ${currentSubfolders.length} subfolders`
+            : `Section ${activeFolder.section} · ${currentSubfolders.length} subfolders`
           : "Standing Order 11 · Encrypted Directory"
       }
       activeFolderId={activeFolderId}
@@ -635,6 +649,60 @@ export function VaultBrowser({
         ) : (
           /* Unlocked Vault Workspace */
           <div className="space-y-5">
+            {!activeFolderId && (
+              <Card
+                surface="elevated"
+                className="bg-gradient-to-br from-[#172B4D] via-[#1C355E] to-[#11213C] text-white border-none shadow-[var(--shadow-md)]"
+              >
+                <CardContent className="p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                  <div className="flex items-center gap-3.5 min-w-0">
+                    <Link
+                      href="/settings"
+                      aria-label="Edit user profile in Settings"
+                      className="h-14 w-14 rounded-full overflow-hidden border-2 border-[#D4AF37]/70 bg-white/10 text-white flex items-center justify-center text-base font-bold shrink-0 hover:scale-[1.03] transition-transform"
+                    >
+                      {profile.avatarUrl ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img
+                          src={profile.avatarUrl}
+                          alt={profile.displayName}
+                          className="h-full w-full object-cover"
+                        />
+                      ) : (
+                        <span>{profile.initials}</span>
+                      )}
+                    </Link>
+                    <div className="min-w-0">
+                      <p className="text-[11px] font-semibold uppercase tracking-wider text-[#F2D16B]">
+                        Private Workspace
+                      </p>
+                      <h2 className="text-lg sm:text-xl font-bold text-white truncate">
+                        {greeting}, {profile.firstName}
+                      </h2>
+                      <p className="text-xs text-white/75 truncate">
+                        {profile.email || "Zero-knowledge session active"}
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="inline-flex items-center gap-1.5 rounded-full bg-white/12 border border-white/15 px-3 py-1 text-xs font-semibold text-white tabular-nums">
+                      <Folder className="h-3.5 w-3.5 text-[#F2D16B]" />
+                      {folders.length} Folders
+                    </span>
+                    <span className="inline-flex items-center gap-1.5 rounded-full bg-white/12 border border-white/15 px-3 py-1 text-xs font-semibold text-white tabular-nums">
+                      <FileText className="h-3.5 w-3.5 text-[#F2D16B]" />
+                      {records.length} Notes &amp; Files
+                    </span>
+                    <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/20 border border-emerald-400/35 px-3 py-1 text-xs font-semibold text-emerald-200">
+                      <ShieldCheck className="h-3.5 w-3.5" />
+                      AES-256-GCM Active
+                    </span>
+                  </div>
+                </CardContent>
+              </Card>
+            )}
+
             {activeFolderId && (
               <nav
                 aria-label="Folder breadcrumb"
@@ -782,8 +850,11 @@ export function VaultBrowser({
                                   )}
                                 </div>
                                 <p className="mt-0.5 text-xs text-[var(--text-muted)] tabular-nums">
-                                  Section {folder.section} · {folder.childCount}{" "}
-                                  subfolders · {folder.itemCount} items
+                                  {folder.parentId === null && folder.isCustom
+                                    ? "Top-Level Folder"
+                                    : `Section ${folder.section}`}{" "}
+                                  · {folder.childCount} subfolders ·{" "}
+                                  {folder.itemCount} items
                                 </p>
                               </div>
                               <ChevronRight className="h-4 w-4 text-[var(--text-muted)] shrink-0" />
