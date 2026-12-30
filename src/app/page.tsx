@@ -24,22 +24,22 @@ const WAVEFORM_HEIGHTS = [38, 68, 52, 92, 64, 84, 46, 76, 58, 96, 50, 72] as con
 
 export default function HomePage() {
   return (
-    <div className="min-h-dvh bg-[var(--bg-canvas)] text-[var(--text-primary)] flex flex-col">
+    <div className="min-h-dvh overflow-x-hidden bg-slate-50/60 text-[var(--text-primary)] flex flex-col">
       <LandingRecoveryRedirect />
       {/* Top Header */}
-      <header className="pt-safe border-b border-[var(--border-subtle)] bg-[var(--bg-canvas)]/95 backdrop-blur-md sticky top-0 z-20">
-        <div className="mx-auto max-w-5xl px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+      <header className="pt-safe border-b border-[var(--border-subtle)] bg-white/95 backdrop-blur-md sticky top-0 z-20">
+        <div className="mx-auto max-w-5xl px-5 sm:px-6 h-16 flex items-center justify-between gap-3">
           <BrandMark subtitle="Secure Record Vault" />
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
             <Link
               href="/login"
-              className="inline-flex items-center justify-center min-h-10 px-3.5 text-sm font-semibold text-[var(--text-secondary)] hover:text-[var(--text-primary)] rounded-[var(--radius-sm)] hover:bg-[var(--bg-surface)] transition-colors"
+              className="inline-flex items-center justify-center min-h-10 px-3 sm:px-3.5 text-sm font-semibold text-[var(--text-secondary)] hover:text-[var(--text-primary)] rounded-xl hover:bg-[var(--bg-surface)] active:scale-[0.98] transition-all"
             >
               Sign in
             </Link>
             <Link
               href="/vault"
-              className="inline-flex items-center justify-center gap-1.5 min-h-10 px-4 text-sm font-semibold rounded-[var(--radius-md)] bg-[var(--accent-primary)] text-white hover:bg-[var(--accent-primary-hover)] transition-colors"
+              className="inline-flex items-center justify-center gap-1.5 min-h-10 px-3.5 sm:px-4 text-sm font-semibold rounded-xl bg-[var(--accent-primary)] text-white hover:bg-[var(--accent-primary-hover)] active:scale-[0.98] shadow-[0_1px_3px_rgba(15,23,42,0.1)] transition-all"
             >
               Open Vault
               <ArrowRight className="h-4 w-4" />
@@ -49,20 +49,20 @@ export default function HomePage() {
       </header>
 
       {/* Main Content */}
-      <main className="flex-1 mx-auto w-full max-w-5xl px-4 sm:px-6 py-8 sm:py-12 space-y-12">
+      <main className="flex-1 mx-auto w-full max-w-5xl px-5 sm:px-6 py-6 sm:py-12 space-y-10 sm:space-y-12">
         {/* Split Hero + Phone Mockup Preview */}
         <section className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
-          <div className="lg:col-span-7 space-y-5">
+          <div className="lg:col-span-7 space-y-4 sm:space-y-5">
             <Badge variant="blue">
               <Lock className="h-3 w-3" />
               End-to-End Encrypted · Android-First PWA
             </Badge>
 
-            <h1 className="text-3xl sm:text-4xl lg:text-[42px] font-bold tracking-tight text-[var(--accent-primary)] leading-[1.13]">
+            <h1 className="text-[29px] sm:text-4xl lg:text-[42px] font-bold tracking-tight text-[var(--accent-primary)] leading-[1.15]">
               Your private secure record vault, built for mobile speed.
             </h1>
 
-            <p className="text-base sm:text-lg text-[var(--text-secondary)] leading-relaxed max-w-xl">
+            <p className="text-[15px] sm:text-lg text-[var(--text-secondary)] leading-relaxed max-w-xl">
               RAO VAULT organizes sensitive documents, PDFs, Word files, and
               encrypted notes under a structured hierarchical
               directory—encrypted locally in your browser before anything leaves
@@ -72,21 +72,21 @@ export default function HomePage() {
             <div className="flex flex-col sm:flex-row gap-3 pt-1">
               <Link
                 href="/vault"
-                className="inline-flex items-center justify-center gap-2 min-h-[52px] px-6 text-base font-semibold rounded-[var(--radius-md)] bg-[var(--accent-primary)] text-white hover:bg-[var(--accent-primary-hover)] shadow-[var(--shadow-xs)] transition-colors"
+                className="inline-flex items-center justify-center gap-2 min-h-[50px] px-6 text-base font-semibold rounded-2xl bg-[var(--accent-primary)] text-white hover:bg-[var(--accent-primary-hover)] active:scale-[0.98] shadow-[var(--shadow-xs)] transition-all"
               >
                 Explore Vault Workspace
                 <ArrowRight className="h-4 w-4" />
               </Link>
               <Link
                 href="/signup"
-                className="inline-flex items-center justify-center min-h-[52px] px-6 text-base font-semibold rounded-[var(--radius-md)] bg-[var(--bg-surface)] text-[var(--text-primary)] border border-[var(--border-default)] hover:bg-[var(--bg-surface-hover)] transition-colors"
+                className="inline-flex items-center justify-center min-h-[50px] px-6 text-base font-semibold rounded-2xl bg-white text-[var(--text-primary)] border border-[var(--border-default)] hover:bg-[var(--bg-surface)] active:scale-[0.98] shadow-[0_1px_3px_rgba(15,23,42,0.04)] transition-all"
               >
                 Create Private Account
               </Link>
             </div>
           </div>
 
-          <div className="lg:col-span-5">
+          <div className="lg:col-span-5 pt-1 sm:pt-0">
             <LandingPhoneMockup />
           </div>
         </section>
@@ -94,7 +94,7 @@ export default function HomePage() {
         {/* 4 Core Capabilities */}
         <section
           aria-label="Core capabilities"
-          className="grid grid-cols-1 sm:grid-cols-2 gap-3.5"
+          className="grid grid-cols-1 sm:grid-cols-2 gap-4"
         >
           <CapabilityCard
             icon={<FolderTree className="h-5 w-5" />}
@@ -121,9 +121,9 @@ export default function HomePage() {
         {/* Real-Time Encryption & Sync Engine */}
         <section
           aria-label="Real-Time Encryption and Sync Engine"
-          className="space-y-3.5"
+          className="space-y-4"
         >
-          <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex flex-wrap items-center justify-between gap-2.5">
             <h2 className="text-xs font-bold uppercase tracking-wider text-[var(--text-muted)]">
               Real-Time Encryption &amp; Sync Engine
             </h2>
@@ -135,16 +135,16 @@ export default function HomePage() {
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
             {/* Left Card: Client-Side Encryption Pipeline */}
-            <Card surface="elevated">
-              <CardContent className="p-5 space-y-5">
-                <div className="flex items-center justify-between gap-2">
-                  <h3 className="text-sm font-bold text-[var(--text-primary)]">
+            <Card surface="elevated" className="rounded-2xl">
+              <CardContent className="p-5 sm:p-6 space-y-5">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <h3 className="text-base sm:text-sm font-bold text-[var(--text-primary)]">
                     Client-Side Encryption Pipeline
                   </h3>
                   <Badge variant="blue">Zero Server Plaintext</Badge>
                 </div>
 
-                <div className="grid grid-cols-2 sm:flex sm:items-center sm:justify-between gap-3 pt-1">
+                <div className="grid grid-cols-2 sm:flex sm:items-center sm:justify-between gap-4 sm:gap-3 pt-1">
                   <PipelineNode
                     icon={<FileText className="h-5 w-5" />}
                     title="Local Document"
@@ -171,7 +171,7 @@ export default function HomePage() {
                   />
                 </div>
 
-                <p className="text-xs text-[var(--text-secondary)] leading-relaxed pt-1 border-t border-[var(--border-subtle)]">
+                <p className="text-[13px] sm:text-xs text-[var(--text-secondary)] leading-relaxed pt-2 border-t border-[var(--border-subtle)]">
                   Every document, title, and folder label receives a fresh 96-bit
                   random IV inside your browser before ciphertext leaves your
                   device.
@@ -180,24 +180,24 @@ export default function HomePage() {
             </Card>
 
             {/* Right Card: Live Vault Telemetry */}
-            <Card surface="elevated">
-              <CardContent className="p-5 space-y-4">
-                <div className="flex items-center justify-between gap-2">
-                  <h3 className="text-sm font-bold text-[var(--text-primary)]">
+            <Card surface="elevated" className="rounded-2xl">
+              <CardContent className="p-5 sm:p-6 space-y-4">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <h3 className="text-base sm:text-sm font-bold text-[var(--text-primary)]">
                     Live Vault Telemetry
                   </h3>
                   <Badge variant="success">Web Crypto Ready</Badge>
                 </div>
 
                 {/* Telemetry Top Metrics + Waveform */}
-                <div className="grid grid-cols-3 gap-2.5">
-                  <div className="rounded-[var(--radius-md)] bg-[var(--bg-surface)] border border-[var(--border-subtle)] p-3 flex flex-col justify-between">
+                <div className="grid grid-cols-3 gap-2 sm:gap-2.5">
+                  <div className="rounded-xl bg-slate-50/90 border border-[var(--border-subtle)] p-2.5 sm:p-3 flex flex-col justify-between min-w-0">
                     <span className="text-[11px] font-medium text-[var(--text-muted)] flex items-center gap-1">
-                      <Cpu className="h-3.5 w-3.5 text-[var(--accent-secondary)]" />
-                      Cipher
+                      <Cpu className="h-3.5 w-3.5 text-[var(--accent-secondary)] shrink-0" />
+                      <span className="truncate">Cipher</span>
                     </span>
                     <div
-                      className="mt-2 flex items-end gap-1 h-7"
+                      className="mt-2 flex items-end gap-[3px] sm:gap-1 h-7"
                       aria-hidden="true"
                     >
                       {WAVEFORM_HEIGHTS.map((height, idx) => (
@@ -213,28 +213,28 @@ export default function HomePage() {
                     </div>
                   </div>
 
-                  <div className="rounded-[var(--radius-md)] bg-[var(--bg-surface)] border border-[var(--border-subtle)] p-3">
+                  <div className="rounded-xl bg-slate-50/90 border border-[var(--border-subtle)] p-2.5 sm:p-3 min-w-0">
                     <span className="text-[11px] font-medium text-[var(--text-muted)] flex items-center gap-1">
-                      <Gauge className="h-3.5 w-3.5 text-[var(--accent-primary)]" />
-                      Local Cipher
+                      <Gauge className="h-3.5 w-3.5 text-[var(--accent-primary)] shrink-0" />
+                      <span className="truncate">Cipher Speed</span>
                     </span>
                     <p className="mt-1.5 text-base font-bold text-[var(--accent-primary)] tabular-nums">
                       0.04s
                     </p>
-                    <p className="text-[10px] text-[var(--text-muted)]">
+                    <p className="text-[10px] text-[var(--text-muted)] truncate">
                       In-memory DEK
                     </p>
                   </div>
 
-                  <div className="rounded-[var(--radius-md)] bg-[var(--bg-surface)] border border-[var(--border-subtle)] p-3">
+                  <div className="rounded-xl bg-slate-50/90 border border-[var(--border-subtle)] p-2.5 sm:p-3 min-w-0">
                     <span className="text-[11px] font-medium text-[var(--text-muted)] flex items-center gap-1">
-                      <WifiOff className="h-3.5 w-3.5 text-[var(--status-success)]" />
-                      Offline Shell
+                      <WifiOff className="h-3.5 w-3.5 text-[var(--status-success)] shrink-0" />
+                      <span className="truncate">Offline Shell</span>
                     </span>
                     <p className="mt-1.5 text-base font-bold text-[var(--status-success)] tabular-nums">
                       100%
                     </p>
-                    <p className="text-[10px] text-[var(--text-muted)]">
+                    <p className="text-[10px] text-[var(--text-muted)] truncate">
                       Offline capable
                     </p>
                   </div>
@@ -267,8 +267,8 @@ export default function HomePage() {
         </section>
       </main>
 
-      <footer className="border-t border-[var(--border-subtle)] bg-[var(--bg-surface)]/50 pb-safe">
-        <div className="mx-auto max-w-5xl px-4 sm:px-6 py-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 text-xs text-[var(--text-muted)]">
+      <footer className="border-t border-[var(--border-subtle)] bg-white/90 pb-safe">
+        <div className="mx-auto max-w-5xl px-5 sm:px-6 py-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 text-xs text-[var(--text-muted)]">
           <span>RAO VAULT · Modern Private Architecture</span>
           <span>Zero-knowledge client encryption · Next.js &amp; Supabase</span>
         </div>
@@ -287,14 +287,16 @@ function CapabilityCard({
   description: string;
 }) {
   return (
-    <Card surface="elevated">
-      <CardContent className="p-5 flex items-start gap-3.5">
-        <span className="flex h-10 w-10 items-center justify-center rounded-[var(--radius-md)] bg-[var(--accent-tint)] text-[var(--accent-primary)] shrink-0">
+    <Card surface="elevated" className="rounded-2xl">
+      <CardContent className="p-5 sm:p-6 flex items-start gap-3.5">
+        <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-[var(--accent-tint)] text-[var(--accent-primary)] shrink-0">
           {icon}
         </span>
-        <div>
-          <h3 className="text-sm font-semibold text-[var(--text-primary)]">{title}</h3>
-          <p className="mt-1 text-sm text-[var(--text-secondary)] leading-relaxed">
+        <div className="min-w-0">
+          <h3 className="text-[15px] sm:text-sm font-semibold text-[var(--text-primary)]">
+            {title}
+          </h3>
+          <p className="mt-1 text-[13.5px] sm:text-sm text-[var(--text-secondary)] leading-relaxed">
             {description}
           </p>
         </div>

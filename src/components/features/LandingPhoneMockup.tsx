@@ -64,17 +64,17 @@ export function LandingPhoneMockup() {
   );
 
   return (
-    <div className="relative mx-auto w-full max-w-[312px]">
+    <div className="relative mx-auto w-full max-w-[300px] sm:max-w-[320px]">
       {/* Soft backdrop glow */}
       <div
         aria-hidden="true"
-        className="absolute -inset-4 rounded-[48px] bg-gradient-to-br from-[#172B4D]/10 via-[#526D9A]/10 to-transparent blur-2xl"
+        className="pointer-events-none absolute -inset-2 sm:-inset-4 rounded-[44px] bg-gradient-to-br from-[#172B4D]/10 via-[#526D9A]/10 to-transparent blur-2xl"
       />
 
       {/* Dark-framed mobile device */}
-      <div className="relative rounded-[38px] bg-[#101827] p-2.5 shadow-[var(--shadow-modal)] border-2 border-[#253247]">
+      <div className="relative rounded-[36px] bg-[#101827] p-2 sm:p-2.5 shadow-[var(--shadow-modal)] border-2 border-[#253247]">
         {/* Inner screen */}
-        <div className="rounded-[29px] bg-[var(--bg-canvas)] overflow-hidden border border-black/10">
+        <div className="rounded-[28px] bg-slate-50/95 overflow-hidden border border-black/10">
           {/* Status bar + notch */}
           <div className="bg-[#132440] text-white px-4 pt-2.5 pb-1.5 flex items-center justify-between text-[10px] font-semibold">
             <span className="tabular-nums">9:41</span>
@@ -111,9 +111,9 @@ export function LandingPhoneMockup() {
           </div>
 
           {/* Screen Body */}
-          <div className="p-3 space-y-3 bg-[var(--bg-surface)]/65">
+          <div className="p-3 sm:p-3.5 space-y-3 bg-slate-50/90">
             {/* Interactive Search Preview */}
-            <div className="flex items-center gap-2 rounded-[10px] bg-[var(--bg-canvas)] border border-[var(--border-default)] px-2.5 h-8 shadow-[var(--shadow-xs)]">
+            <div className="flex items-center gap-2 rounded-xl bg-white border border-slate-200/80 px-3 h-9 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
               <Search className="h-3.5 w-3.5 text-[var(--text-muted)] shrink-0" />
               <input
                 type="text"
@@ -121,16 +121,16 @@ export function LandingPhoneMockup() {
                 onChange={(e) => setFilterText(e.target.value)}
                 placeholder="Search vault preview..."
                 aria-label="Interactive vault preview search"
-                className="w-full bg-transparent text-xs text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none"
+                className="w-full min-w-0 bg-transparent text-base sm:text-xs text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none"
               />
             </div>
 
             {/* Category Rows */}
-            <div className="space-y-1.5">
+            <div className="space-y-2">
               {visibleCategories.map((cat) => (
                 <div
                   key={cat.code}
-                  className="flex items-center gap-2.5 rounded-[12px] bg-[var(--bg-canvas)] border border-[var(--border-subtle)] p-2.5 shadow-[var(--shadow-xs)]"
+                  className="flex items-center gap-2.5 rounded-2xl bg-white border border-slate-200/80 p-2.5 shadow-[0_1px_3px_rgba(15,23,42,0.04)]"
                 >
                   <span className="flex h-7 w-7 items-center justify-center rounded-[8px] bg-[#172B4D] text-white text-[10px] font-bold shrink-0 tabular-nums">
                     {cat.code}
@@ -167,7 +167,7 @@ export function LandingPhoneMockup() {
               {visibleFiles.map((file) => (
                 <div
                   key={file.name}
-                  className="relative overflow-hidden flex items-center gap-2 rounded-[10px] bg-[var(--bg-canvas)] border border-[var(--border-subtle)] px-2.5 py-2"
+                  className="relative overflow-hidden flex items-center gap-2 rounded-xl bg-white border border-slate-200/80 px-2.5 py-2 shadow-[0_1px_2px_rgba(15,23,42,0.03)]"
                 >
                   {file.encrypting && (
                     <span
