@@ -142,7 +142,9 @@ export function DestinationFolderPicker({
               )}
             </div>
             <p className="text-[11px] text-[var(--text-secondary)] truncate">
-              {sectionLabelMap.get(selectedFolder.section)}
+              {selectedFolder.parentId === null && selectedFolder.isCustom
+                ? "Top-Level Folder"
+                : sectionLabelMap.get(selectedFolder.section)}
               {activeFolderId === selectedFolder.id ? " · Current folder" : ""}
             </p>
           </div>

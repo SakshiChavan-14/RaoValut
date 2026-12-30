@@ -7,6 +7,7 @@ import {
   ChevronRight,
   FileText,
   FileUp,
+  Folder,
   FolderPlus,
   FolderTree,
   Lock,
@@ -70,6 +71,14 @@ export function QuickActionSheet({
   const [folderName, setFolderName] = React.useState("");
   const [folderAcronym, setFolderAcronym] = React.useState("");
   const [folderSection, setFolderSection] = React.useState<SectionRoman>(defaultSection);
+  const [folderPlacement, setFolderPlacement] = React.useState<
+    "root" | "section" | "existing_folder"
+  >(activeFolderId ? "existing_folder" : "root");
+  const [folderParentId, setFolderParentId] = React.useState<string | null>(
+    activeFolderId
+  );
+  const [folderParentPickerExpanded, setFolderParentPickerExpanded] =
+    React.useState(!activeFolderId);
   const [folderError, setFolderError] = React.useState<string | null>(null);
 
   // Upload state
@@ -81,6 +90,9 @@ export function QuickActionSheet({
     if (open) {
       setMode(initialMode);
       setFolderSection(defaultSection);
+      setFolderPlacement(activeFolderId ? "existing_folder" : "root");
+      setFolderParentId(activeFolderId ?? null);
+      setFolderParentPickerExpanded(!activeFolderId);
       setSelectedFolderId(activeFolderId ?? null);
       setPickerExpanded(!activeFolderId);
       setFolderError(null);
@@ -119,23 +131,48 @@ export function QuickActionSheet({
     const parsed = customFolderSchema.safeParse({
       name: folderName,
       acronym: folderAcronym || undefined,
-      section: folderSection,
+      section: folderPlacement === "root" ? "root" : folderSection,
     });
     if (!parsed.success) {
       setFolderError(parsed.error.issues[0]?.message ?? "Invalid folder details");
       return;
     }
 
-    const parentRoot = folders.find(
-      (f) => f.parentId === null && f.section === parsed.data.section
-    );
-    const resolvedParentId = activeFolderId ?? parentRoot?.id ?? null;
+    let resolvedSection: SectionRoman | "root" = parsed.data.section;
+    let resolvedParentId: string | null = null;
 
-    if (!resolvedParentId) {
-      setFolderError(
-        "Select a valid parent section before creating a custom folder."
-      );
-      return;
+    if (folderPlacement === "root") {
+      resolvedSection = "root";
+      resolvedParentId = null;
+    } else if (folderPlacement === "existing_folder") {
+      const targetParent = folderParentId
+        ? folders.find((f) => f.id === folderParentId)
+        : null;
+      if (!targetParent) {
+        setFolderError("Select a parent folder or switch to Top-Level Folder.");
+        return;
+      }
+      resolvedSection = targetParent.section;
+      resolvedParentId = targetParent.id;
+    } else {
+      const parentRoot =
+        folders.find(
+          (f) =>
+            f.parentId === null &&
+            !f.isCustom &&
+            f.section === folderSection
+        ) ??
+        folders.find(
+          (f) => f.parentId === null && f.section === folderSection
+        );
+      if (!parentRoot) {
+        setFolderError(
+          "Select a valid parent section before creating a custom folder."
+        );
+        return;
+      }
+      resolvedSection = folderSection;
+      resolvedParentId = parentRoot.id;
     }
 
     setSubmitting(true);
@@ -143,7 +180,8 @@ export function QuickActionSheet({
       await createCustomFolder({
         name: parsed.data.name,
         acronym: parsed.data.acronym,
-        section: parsed.data.section,
+        section: resolvedSection,
+        parentSection: resolvedSection,
         parentId: resolvedParentId,
       });
       pushToast(`Encrypted folder "${parsed.data.name}" saved`, "success");
@@ -405,18 +443,40 @@ export function QuickActionSheet({
         </div>
       ) : (
         <form onSubmit={handleFolderSubmit} className="space-y-4">
-          <div className="space-y-1.5">
+          <div className="space-y-2">
             <label className="block text-sm font-medium text-[var(--text-primary)]">
-              Parent Section
+              Parent Location
             </label>
+
+            <button
+              type="button"
+              onClick={() => {
+                setFolderPlacement("root");
+                setFolderError(null);
+              }}
+              className={`w-full min-h-11 rounded-[var(--radius-md)] border px-3.5 py-2.5 text-left text-xs font-semibold flex items-center gap-2 transition-colors cursor-pointer ${
+                folderPlacement === "root"
+                  ? "bg-[var(--accent-primary)] text-white border-[var(--accent-primary)]"
+                  : "bg-[var(--bg-surface)] text-[var(--text-primary)] border-[var(--border-subtle)] hover:bg-[var(--bg-surface-hover)]"
+              }`}
+            >
+              <FolderPlus className="h-4 w-4 shrink-0" />
+              <span>+ New Top-Level Folder (Main Directory)</span>
+            </button>
+
             <div className="grid grid-cols-2 gap-2">
               {STANDING_ORDER_SECTIONS.map((sec) => {
-                const active = folderSection === sec.section;
+                const active =
+                  folderPlacement === "section" && folderSection === sec.section;
                 return (
                   <button
                     key={sec.section}
                     type="button"
-                    onClick={() => setFolderSection(sec.section)}
+                    onClick={() => {
+                      setFolderPlacement("section");
+                      setFolderSection(sec.section);
+                      setFolderError(null);
+                    }}
                     className={`min-h-11 rounded-[var(--radius-md)] border px-3 py-2 text-left text-xs font-semibold transition-colors cursor-pointer ${
                       active
                         ? "bg-[var(--accent-primary)] text-white border-[var(--accent-primary)]"
@@ -428,6 +488,49 @@ export function QuickActionSheet({
                 );
               })}
             </div>
+
+            <button
+              type="button"
+              onClick={() => {
+                setFolderPlacement("existing_folder");
+                setFolderParentPickerExpanded(true);
+                setFolderError(null);
+              }}
+              className={`w-full min-h-10 rounded-[var(--radius-md)] border px-3.5 py-2 text-left text-xs font-semibold flex items-center justify-between gap-2 transition-colors cursor-pointer ${
+                folderPlacement === "existing_folder"
+                  ? "bg-[var(--accent-tint)] text-[var(--accent-primary)] border-[var(--accent-primary)]"
+                  : "bg-[var(--bg-surface)] text-[var(--text-secondary)] border-[var(--border-subtle)] hover:bg-[var(--bg-surface-hover)]"
+              }`}
+            >
+              <span className="flex items-center gap-2">
+                <Folder className="h-4 w-4 shrink-0" />
+                Place inside any existing folder
+              </span>
+              <span className="text-[11px] font-semibold">
+                {folderPlacement === "existing_folder" ? "Active" : "Browse"}
+              </span>
+            </button>
+
+            {folderPlacement === "existing_folder" && (
+              <div className="pt-1">
+                <DestinationFolderPicker
+                  folders={folders}
+                  activeFolderId={activeFolderId}
+                  selectedFolderId={folderParentId}
+                  expanded={folderParentPickerExpanded}
+                  onToggleExpanded={() =>
+                    setFolderParentPickerExpanded((prev) => !prev)
+                  }
+                  onSelectFolder={(folderId) => {
+                    setFolderParentId(folderId);
+                    setFolderParentPickerExpanded(false);
+                    setFolderError(null);
+                  }}
+                  onInitializeDirectory={onInitializeDirectory}
+                  onNavigateAway={handleClose}
+                />
+              </div>
+            )}
           </div>
 
           <Input
