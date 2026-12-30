@@ -1,0 +1,152 @@
+"use client";
+
+import * as React from "react";
+import { Check, Copy, MessageCircle, Share2, Trash2 } from "lucide-react";
+import { Button } from "@/components/ui";
+
+export type MultiSelectBusyAction = "whatsapp" | "share" | "copy" | "delete" | null;
+
+export interface RecordMultiSelectBarProps {
+  selectedCount: number;
+  canNativeShare: boolean;
+  hasSelectedFiles?: boolean;
+  confirmingDelete: boolean;
+  actionBusy: MultiSelectBusyAction;
+  copied: boolean;
+  onWhatsAppShare: () => void;
+  onNativeShare: () => void;
+  onCopy: () => void;
+  onRequestDelete: () => void;
+  onCancelDelete: () => void;
+  onConfirmDelete: () => void;
+  bottomOffsetClass?: string;
+}
+
+/**
+ * Shared sticky multi-select action bar for Calendar timeline and Vault folder views.
+ */
+export function RecordMultiSelectBar({
+  selectedCount,
+  canNativeShare,
+  hasSelectedFiles = false,
+  confirmingDelete,
+  actionBusy,
+  copied,
+  onWhatsAppShare,
+  onNativeShare,
+  onCopy,
+  onRequestDelete,
+  onCancelDelete,
+  onConfirmDelete,
+  bottomOffsetClass = "bottom-[calc(var(--bottomnav-height)+env(safe-area-inset-bottom,0px)+10px)] md:bottom-4",
+}: RecordMultiSelectBarProps) {
+  if (selectedCount === 0) return null;
+
+  return (
+    <div
+      role="region"
+      aria-label="Selected items actions"
+      className={`sticky ${bottomOffsetClass} z-20 rounded-[var(--radius-lg)] bg-[#172B4D] text-white p-3.5 shadow-[var(--shadow-modal)] border border-white/15 animate-sheet-up`}
+    >
+      {confirmingDelete ? (
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+          <p className="text-xs font-semibold text-white">
+            Permanently delete {selectedCount} selected encrypted{" "}
+            {selectedCount === 1 ? "item" : "items"}?
+          </p>
+          <div className="flex items-center gap-2">
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              disabled={actionBusy === "delete"}
+              onClick={onCancelDelete}
+              className="bg-white/10 text-white border-white/25 hover:bg-white/20 flex-1 sm:flex-initial"
+            >
+              Cancel
+            </Button>
+            <Button
+              type="button"
+              size="sm"
+              variant="danger"
+              isLoading={actionBusy === "delete"}
+              onClick={onConfirmDelete}
+              className="flex-1 sm:flex-initial"
+            >
+              Confirm Delete
+            </Button>
+          </div>
+        </div>
+      ) : (
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <span className="text-xs font-bold tracking-wide px-1 tabular-nums">
+            {selectedCount} selected
+          </span>
+
+          <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
+            <Button
+              type="button"
+              size="sm"
+              variant="secondary"
+              isLoading={actionBusy === "whatsapp"}
+              disabled={Boolean(actionBusy)}
+              onClick={onWhatsAppShare}
+              className="bg-[#25D366] text-[#0B2B17] hover:bg-[#22C35E]"
+            >
+              <MessageCircle className="h-3.5 w-3.5" />
+              {hasSelectedFiles ? "Share File" : "WhatsApp"}
+            </Button>
+
+            {canNativeShare && !hasSelectedFiles && (
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                isLoading={actionBusy === "share"}
+                disabled={Boolean(actionBusy)}
+                onClick={onNativeShare}
+                className="bg-white/10 text-white border-white/20 hover:bg-white/20"
+              >
+                <Share2 className="h-3.5 w-3.5" />
+                More Apps
+              </Button>
+            )}
+
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              isLoading={actionBusy === "copy"}
+              disabled={Boolean(actionBusy)}
+              onClick={onCopy}
+              className="bg-white text-[var(--accent-primary)] border-white hover:bg-white/90"
+            >
+              {copied ? (
+                <>
+                  <Check className="h-3.5 w-3.5 text-[var(--status-success)]" />
+                  Copied!
+                </>
+              ) : (
+                <>
+                  <Copy className="h-3.5 w-3.5" />
+                  Copy
+                </>
+              )}
+            </Button>
+
+            <Button
+              type="button"
+              size="sm"
+              variant="danger"
+              disabled={Boolean(actionBusy)}
+              onClick={onRequestDelete}
+            >
+              <Trash2 className="h-3.5 w-3.5" />
+              Delete
+            </Button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
