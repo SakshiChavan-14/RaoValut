@@ -5,7 +5,7 @@ export const metadata = {
 };
 
 interface NewNotePageProps {
-  searchParams: Promise<{ folder?: string; date?: string }>;
+  searchParams: Promise<{ folder?: string; date?: string; draft?: string }>;
 }
 
 export default async function NewNotePage({ searchParams }: NewNotePageProps) {
@@ -14,6 +14,7 @@ export default async function NewNotePage({ searchParams }: NewNotePageProps) {
     <NewNoteWorkspace
       initialFolderId={params.folder ?? null}
       initialDateKey={params.date ?? null}
+      draftMode={params.draft ?? null}
     />
   );
 }
