@@ -22,6 +22,7 @@ import {
   formatDateKeyWithWeekday,
   isValidDateKey,
 } from "@/lib/utils/calendarDate";
+import { consumeReportDraftHandoff } from "@/lib/utils/editorHandoff";
 import { extractPlainTextFromHtml } from "@/lib/utils/sanitizeRichHtml";
 import { proformaSchema } from "@/lib/validation/vault";
 import { PROFORMA_PARTS, type ProformaPart } from "@/types/vault";
@@ -29,11 +30,13 @@ import { PROFORMA_PARTS, type ProformaPart } from "@/types/vault";
 interface NewNoteWorkspaceProps {
   initialFolderId?: string | null;
   initialDateKey?: string | null;
+  draftMode?: string | null;
 }
 
 export function NewNoteWorkspace({
   initialFolderId = null,
   initialDateKey = null,
+  draftMode = null,
 }: NewNoteWorkspaceProps) {
   const router = useRouter();
   const { pushToast } = useToast();
@@ -54,8 +57,23 @@ export function NewNoteWorkspace({
   const [title, setTitle] = React.useState("");
   const [part, setPart] = React.useState<ProformaPart | null>(null);
   const [content, setContent] = React.useState("");
+  const [editorSeq, setEditorSeq] = React.useState(0);
+  const [isReportDraft, setIsReportDraft] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
   const [saving, setSaving] = React.useState(false);
+  const consumedDraftRef = React.useRef(false);
+
+  React.useEffect(() => {
+    if (draftMode !== "report" || consumedDraftRef.current) return;
+    consumedDraftRef.current = true;
+    const draft = consumeReportDraftHandoff();
+    if (draft) {
+      setTitle(draft.title);
+      setContent(draft.html);
+      setIsReportDraft(true);
+      setEditorSeq((n) => n + 1);
+    }
+  }, [draftMode]);
 
   React.useEffect(() => {
     if (initialFolderId && folders.some((f) => f.id === initialFolderId)) {
@@ -72,12 +90,15 @@ export function NewNoteWorkspace({
     [folders, selectedFolderId]
   );
 
-  const cameFromCalendar = Boolean(!initialFolderId && scheduledDateKey);
-  const backHref = cameFromCalendar && scheduledDateKey
-    ? `/calendar?date=${encodeURIComponent(scheduledDateKey)}`
-    : selectedFolderId
-      ? `/vault?folder=${encodeURIComponent(selectedFolderId)}`
-      : "/vault";
+  const cameFromCalendar =
+    Boolean(!initialFolderId && scheduledDateKey) || isReportDraft;
+  const backHref = isReportDraft
+    ? "/calendar"
+    : cameFromCalendar && scheduledDateKey
+      ? `/calendar?date=${encodeURIComponent(scheduledDateKey)}`
+      : selectedFolderId
+        ? `/vault?folder=${encodeURIComponent(selectedFolderId)}`
+        : "/vault";
 
   const handleSave = async (e?: React.FormEvent) => {
     e?.preventDefault();
@@ -352,7 +373,7 @@ export function NewNoteWorkspace({
               placeholder="Write your encrypted note with headings, lists, tables, and highlights..."
               error={error ?? undefined}
               disabled={saving}
-              editorKey="new-note-page-editor"
+              editorKey={`new-note-page-editor-${editorSeq}`}
               sheetHeader={
                 <div className="mb-5 pb-4 border-b border-[var(--border-subtle)]">
                   <h1 className="text-2xl font-bold tracking-tight text-[var(--accent-primary)]">
