@@ -329,24 +329,16 @@ export default function SecurityPage() {
                   : "Master Encryption Passphrase"}
               </CardTitle>
               <CardDescription>
-                Derives your AES-256-GCM wrapping key via PBKDF2 (310,000 iterations). Never leaves your browser.
+                Your Master Passphrase protects every note, file, and folder on this device before syncing.
               </CardDescription>
             </div>
-            <Badge
-              variant={
-                unlocked
-                  ? "success"
-                  : vaultStatus === "uninitialized"
-                    ? "warning"
-                    : "blue"
-              }
-            >
-              {unlocked
-                ? "Unlocked"
-                : vaultStatus === "uninitialized"
-                  ? "Setup Needed"
-                  : "Locked"}
-            </Badge>
+            {!unlocked && (
+              <Badge
+                variant={vaultStatus === "uninitialized" ? "warning" : "blue"}
+              >
+                {vaultStatus === "uninitialized" ? "Setup Needed" : "Locked"}
+              </Badge>
+            )}
           </CardHeader>
 
           <CardContent className="space-y-4">
@@ -356,7 +348,7 @@ export default function SecurityPage() {
                   <div className="flex items-center gap-3">
                     <Unlock className="h-5 w-5 text-[var(--status-success)] shrink-0" />
                     <p className="text-sm font-medium text-[var(--text-primary)]">
-                      Data Encryption Key (DEK) active in browser memory.
+                      Vault Unlocked — End-to-End Encrypted. Your records are encrypted on this device before syncing.
                     </p>
                   </div>
                   <div className="flex gap-2">
@@ -372,6 +364,15 @@ export default function SecurityPage() {
                     </Button>
                   </div>
                 </div>
+
+                <details className="rounded-xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] px-3.5 py-2.5 text-xs text-[var(--text-secondary)]">
+                  <summary className="font-semibold text-[var(--text-primary)] cursor-pointer select-none">
+                    Technical Encryption Details
+                  </summary>
+                  <p className="mt-2 leading-relaxed text-[var(--text-muted)]">
+                    AES-256-GCM · PBKDF2 (310,000 iterations) · Local DEK stored in memory for your active session and never transmitted to servers.
+                  </p>
+                </details>
               </div>
             ) : vaultStatus === "uninitialized" ? (
               <form onSubmit={handleSetup} className="space-y-3" noValidate>

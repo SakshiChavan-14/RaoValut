@@ -236,12 +236,12 @@ export default function SettingsPage() {
             <CardHeader>
               <CardTitle>User Profile</CardTitle>
               <CardDescription>
-                Avatar photo is stored in your private Storage space so session cookies stay lightweight.
+                Shown in your Vault greeting header. Stored privately in your encrypted vault.
               </CardDescription>
             </CardHeader>
             <CardContent>
               <form onSubmit={handleSaveProfile} className="space-y-4">
-                <div className="flex flex-col sm:flex-row sm:items-center gap-4">
+                <div className="flex items-center gap-4">
                   <div className="relative h-18 w-18 rounded-full overflow-hidden border-2 border-[var(--border-subtle)] bg-[#172B4D] text-white flex items-center justify-center text-lg font-bold shrink-0 shadow-[var(--shadow-xs)]">
                     {displayedAvatarUrl ? (
                       // eslint-disable-next-line @next/next/no-img-element
@@ -255,7 +255,7 @@ export default function SettingsPage() {
                     )}
                   </div>
 
-                  <div className="space-y-2">
+                  <div className="min-w-0 flex-1 space-y-2">
                     <div className="flex flex-wrap items-center gap-2">
                       <input
                         ref={avatarInputRef}
@@ -288,7 +288,7 @@ export default function SettingsPage() {
                       )}
                     </div>
                     <p className="text-xs text-[var(--text-muted)]">
-                      Resized locally on-device to 160×160 JPEG and stored in private Storage.
+                      Stored privately in your encrypted vault.
                     </p>
                   </div>
                 </div>
@@ -332,7 +332,7 @@ export default function SettingsPage() {
                   {user?.email ?? "Not signed in"}
                 </CardTitle>
                 <CardDescription>
-                  Supabase HTTP-only SSR session · Vault state: {vaultStatus}
+                  Signed in · Active session · Vault state: {vaultStatus}
                 </CardDescription>
               </div>
             </div>
