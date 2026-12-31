@@ -9,6 +9,7 @@ export interface InputProps extends React.InputHTMLAttributes<HTMLInputElement> 
   error?: string;
   leadingIcon?: React.ReactNode;
   trailingAction?: React.ReactNode;
+  containerClassName?: string;
 }
 
 export const Input = React.forwardRef<HTMLInputElement, InputProps>(
@@ -20,6 +21,7 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
       error,
       leadingIcon,
       trailingAction,
+      containerClassName,
       className,
       ...props
     },
@@ -46,7 +48,8 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
             "focus-within:bg-[var(--bg-canvas)] focus-within:border-[var(--border-focus)]",
             error
               ? "border-[var(--status-danger)] bg-[var(--status-danger-bg)]/40"
-              : "border-[var(--border-subtle)]"
+              : "border-[var(--border-subtle)]",
+            containerClassName
           )}
         >
           {leadingIcon && (

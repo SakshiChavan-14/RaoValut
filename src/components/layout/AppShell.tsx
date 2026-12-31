@@ -61,9 +61,11 @@ export function AppShell({
   const { vaultStatus } = useVaultSession();
   const isVaultUnlocked = vaultStatus === "unlocked";
   const showFloatingAction =
-    !pathname?.startsWith("/calendar") &&
-    !pathname?.startsWith("/vault/editor") &&
-    !pathname?.startsWith("/vault/notes/new");
+    (pathname === "/vault" ||
+      (Boolean(pathname?.startsWith("/vault/")) &&
+        !pathname?.startsWith("/vault/editor") &&
+        !pathname?.startsWith("/vault/notes/new")) ||
+      pathname === "/search");
 
   const [sheetOpen, setSheetOpen] = React.useState(false);
   const [sheetMode, setSheetMode] = React.useState<QuickActionMode>("menu");
@@ -173,7 +175,7 @@ export function AppShell({
         </header>
 
         {/* Main Workspace */}
-        <main className="flex-1 mx-auto w-full max-w-5xl px-4 sm:px-6 py-5 pb-[calc(var(--bottomnav-height)+env(safe-area-inset-bottom,0px)+1.5rem)] md:pb-10">
+        <main className="flex-1 mx-auto w-full max-w-5xl px-4 sm:px-6 py-5 pb-[calc(var(--bottomnav-height)+env(safe-area-inset-bottom,0px)+3.5rem)] md:pb-10">
           {children}
         </main>
       </div>
