@@ -53,7 +53,7 @@ export function RecordMultiSelectBar({
   onRequestDelete,
   onCancelDelete,
   onConfirmDelete,
-  bottomOffsetClass = "bottom-0 pb-[calc(0.75rem+env(safe-area-inset-bottom,0px))] md:bottom-4 md:pb-3.5",
+  bottomOffsetClass = "bottom-[calc(var(--bottomnav-height)+env(safe-area-inset-bottom,0px)+10px)] md:bottom-4",
 }: RecordMultiSelectBarProps) {
   if (selectedCount === 0) return null;
 
@@ -61,7 +61,7 @@ export function RecordMultiSelectBar({
     <div
       role="region"
       aria-label="Selected items actions"
-      className={`sticky z-40 rounded-t-2xl md:rounded-[var(--radius-lg)] bg-[#172B4D] text-white p-3.5 shadow-[var(--shadow-modal)] border border-white/15 animate-sheet-up ${bottomOffsetClass}`}
+      className={`sticky z-40 rounded-[var(--radius-lg)] bg-[#172B4D] text-white p-3.5 shadow-[var(--shadow-modal)] border border-white/15 animate-sheet-up ${bottomOffsetClass}`}
     >
       {confirmingDelete ? (
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
