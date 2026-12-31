@@ -626,27 +626,6 @@ export function VaultBrowser({
                 </CardContent>
               </Card>
             )}
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              {STANDING_ORDER_SECTIONS.map((sec) => (
-                <Card key={sec.section} surface="elevated" className="rounded-2xl">
-                  <CardContent className="p-4 flex items-center gap-3.5">
-                    <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[var(--accent-primary)] text-white text-sm font-bold shrink-0">
-                      {sec.section}
-                    </span>
-                    <div className="min-w-0 flex-1">
-                      <p className="text-sm font-semibold text-[var(--text-primary)]">
-                        {sec.title}
-                      </p>
-                      <p className="text-xs text-[var(--text-secondary)] truncate">
-                        {sec.subtitle}
-                      </p>
-                    </div>
-                    <Badge variant="blue">Locked</Badge>
-                  </CardContent>
-                </Card>
-              ))}
-            </div>
           </div>
         ) : (
           /* Unlocked Vault Workspace */
