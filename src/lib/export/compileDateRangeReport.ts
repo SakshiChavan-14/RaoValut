@@ -1,13 +1,18 @@
 import type { DecryptedRecordPayload } from "@/components/crypto/VaultSessionProvider";
 import {
   addDaysToDateKey,
+  formatDateKeyFullWeekday,
   formatDateKeyReadable,
-  formatDateTimeStamp,
+  formatDateTimeWithWeekday,
   isValidDateKey,
   toLocalDateKey,
 } from "@/lib/utils/calendarDate";
 import { ensureProformaHtml } from "@/lib/utils/sanitizeRichHtml";
-import { PROFORMA_PARTS, type VaultFolder, type VaultRecord } from "@/types/vault";
+import {
+  getNoteSectionLabel,
+  type VaultFolder,
+  type VaultRecord,
+} from "@/types/vault";
 
 export type DateRangePreset = "this_month" | "last_month" | "last_7_days";
 
@@ -132,8 +137,8 @@ export function buildCompiledReportDocument(input: {
   const title =
     input.reportTitle?.trim() ||
     buildDefaultReportTitle(input.fromDateKey, input.toDateKey);
-  const fromLabel = formatDateKeyReadable(input.fromDateKey);
-  const toLabel = formatDateKeyReadable(input.toDateKey);
+  const fromLabel = formatDateKeyFullWeekday(input.fromDateKey);
+  const toLabel = formatDateKeyFullWeekday(input.toDateKey);
   const rangeLabel =
     input.fromDateKey === input.toDateKey
       ? fromLabel
@@ -141,7 +146,7 @@ export function buildCompiledReportDocument(input: {
 
   const sections = input.entries.map((entry) => {
     const safeTitle = escapeHtml(entry.title);
-    const safeStamp = escapeHtml(formatDateTimeStamp(entry.createdAt));
+    const safeStamp = escapeHtml(formatDateTimeWithWeekday(entry.createdAt));
     const safeFolder = escapeHtml(entry.folderLabel);
     const partSuffix = entry.partLabel
       ? ` · ${escapeHtml(entry.partLabel)}`
@@ -200,10 +205,7 @@ export async function compileDateRangeReport(input: {
           ? `${folder.acronym} · ${folder.name}`
           : folder.name
         : "Vault Folder";
-      const partLabel = rec.proformaPart
-        ? PROFORMA_PARTS.find((p) => p.id === rec.proformaPart)?.label ??
-          rec.proformaPart
-        : null;
+      const partLabel = getNoteSectionLabel(rec.proformaPart);
 
       const payload = await input.decryptRecordContent(rec.id);
       const htmlContent =

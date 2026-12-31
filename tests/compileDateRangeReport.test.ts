@@ -101,22 +101,22 @@ test("getDateRangePresetKeys calculates This Month, Last Month, and Last 7 Days 
   });
 });
 
-test("buildCompiledReportDocument structures header, folder badges, note content, and dividers", () => {
+test("buildCompiledReportDocument structures header, weekdays, folder badges, note content, and dividers", () => {
   const rec = makeRecord({
     id: "n1",
     title: "Field Inspection <Brief>",
-    createdAt: new Date(2026, 11, 18, 15, 25, 0).toISOString(),
+    createdAt: new Date(2026, 11, 18, 15, 25, 0).toISOString(), // Friday, 18 Dec 2026
   });
 
   const doc = buildCompiledReportDocument({
-    fromDateKey: "2026-12-01",
-    toDateKey: "2026-12-31",
+    fromDateKey: "2026-12-01", // Tuesday
+    toDateKey: "2026-12-31", // Thursday
     entries: [
       {
         record: rec,
         title: rec.title,
         folderLabel: "DCU · District Coordination Unit",
-        partLabel: "Part-1: Background",
+        partLabel: "DSR (Daily Situation Report)",
         createdAt: rec.createdAt,
         htmlContent: "<p>Verified notes body.</p>",
       },
@@ -126,8 +126,11 @@ test("buildCompiledReportDocument structures header, folder badges, note content
   assert.equal(doc.title, "Notes Report (01 Dec 2026 – 31 Dec 2026)");
   assert.equal(doc.noteCount, 1);
   assert.ok(doc.html.includes("<h1>Notes Report (01 Dec 2026 – 31 Dec 2026)</h1>"));
+  assert.ok(doc.html.includes("Tuesday, 01 Dec 2026 to Thursday, 31 Dec 2026"));
+  assert.ok(doc.html.includes("Friday, 18 Dec 2026"));
   assert.ok(doc.html.includes("<h2>Field Inspection &lt;Brief&gt;</h2>"));
   assert.ok(doc.html.includes("[DCU · District Coordination Unit]"));
+  assert.ok(doc.html.includes("DSR (Daily Situation Report)"));
   assert.ok(doc.html.includes("<p>Verified notes body.</p>"));
   assert.ok(doc.html.includes("<hr />"));
 });
