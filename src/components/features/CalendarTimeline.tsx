@@ -8,6 +8,7 @@ import {
   CheckSquare,
   ChevronLeft,
   ChevronRight,
+  FileSpreadsheet,
   FileText,
   FileUp,
   Lock,
@@ -20,6 +21,7 @@ import { AppShell } from "@/components/layout/AppShell";
 import type { QuickActionMode } from "@/components/layout/QuickActionSheet";
 import { useVaultSession } from "@/components/crypto/VaultSessionProvider";
 import { InlineUnlockCard } from "@/components/crypto/InlineUnlockCard";
+import { DateRangeReportSheet } from "@/components/features/DateRangeReportSheet";
 import {
   RecordMultiSelectBar,
   type MultiSelectBusyAction,
@@ -116,6 +118,7 @@ export function CalendarTimeline({
     addDaysToDateKey(toLocalDateKey(new Date()) ?? "2026-12-30", 1)
   );
   const [movingRecords, setMovingRecords] = React.useState(false);
+  const [reportSheetOpen, setReportSheetOpen] = React.useState(false);
 
   React.useEffect(() => {
     if (validInitialDateKey) {
@@ -423,6 +426,21 @@ export function CalendarTimeline({
       subtitle="Schedule & organize encrypted notes and documents by date"
       targetDateKey={selectedDateKey}
       actionRequest={shellActionRequest}
+      headerAction={
+        vaultStatus === "unlocked" ? (
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={() => setReportSheetOpen(true)}
+            aria-label="Generate Date-Range Notes Report"
+          >
+            <FileSpreadsheet className="h-4 w-4 text-[var(--accent-primary)]" />
+            <span className="hidden sm:inline">Generate Report</span>
+            <span className="sm:hidden">Report</span>
+          </Button>
+        ) : undefined
+      }
     >
       <div className="space-y-5">
         {vaultStatus === "loading" || dataLoading ? (
@@ -956,6 +974,14 @@ export function CalendarTimeline({
                 </div>
               </form>
             </BottomSheet>
+
+            <DateRangeReportSheet
+              open={reportSheetOpen}
+              onClose={() => setReportSheetOpen(false)}
+              records={records}
+              folders={folders}
+              decryptRecordContent={decryptRecordContent}
+            />
           </>
         )}
       </div>
