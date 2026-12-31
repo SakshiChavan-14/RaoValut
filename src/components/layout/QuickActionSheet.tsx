@@ -295,7 +295,7 @@ export function QuickActionSheet({
           <ActionRow
             icon={<FileText className="h-5 w-5" />}
             title="Add Note"
-            subtitle="Open full-page Word editor with optional Note Section (Part 1–4)"
+            subtitle="Open full-page Word editor for DSR, Advance Msg, or Special Report"
             onClick={handleOpenAddNote}
           />
           <ActionRow

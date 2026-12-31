@@ -22,7 +22,7 @@ import {
   Input,
 } from "@/components/ui";
 import {
-  PROFORMA_PARTS,
+  getNoteSectionLabel,
   STANDING_ORDER_SECTIONS,
   type SectionRoman,
   type VaultFolder,
@@ -80,11 +80,6 @@ export function SearchExplorer() {
     [folders]
   );
 
-  const proformaPartById = React.useMemo(
-    () => new Map(PROFORMA_PARTS.map((p) => [p.id, p])),
-    []
-  );
-
   const filteredFolders = React.useMemo(() => {
     if (scope === "records") return [];
 
@@ -129,12 +124,9 @@ export function SearchExplorer() {
 
     return pool.filter((rec) => {
       const titleMatch = rec.title.toLowerCase().includes(q);
-      const partMeta = rec.proformaPart
-        ? proformaPartById.get(rec.proformaPart)
-        : undefined;
+      const partLabel = getNoteSectionLabel(rec.proformaPart);
       const partMatch =
-        (partMeta?.label.toLowerCase().includes(q) ?? false) ||
-        (partMeta?.shortLabel.toLowerCase().includes(q) ?? false) ||
+        (partLabel?.toLowerCase().includes(q) ?? false) ||
         (rec.proformaPart?.toLowerCase().includes(q) ?? false);
       const fileTypeLabel = getFriendlyFileType(rec.mimeType).toLowerCase();
       const typeMatch =
@@ -143,7 +135,7 @@ export function SearchExplorer() {
         fileTypeLabel.includes(q);
       return titleMatch || partMatch || typeMatch;
     });
-  }, [records, query, sectionFilter, scope, folderById, proformaPartById]);
+  }, [records, query, sectionFilter, scope, folderById]);
 
   const totalShown = filteredFolders.length + filteredRecords.length;
   const hasQuery = query.trim().length > 0;
@@ -292,12 +284,10 @@ export function SearchExplorer() {
                   const folderPath = parentFolder
                     ? getFolderPathLabel(parentFolder.id, folderById)
                     : "Unknown Folder";
-                  const partInfo = record.proformaPart
-                    ? proformaPartById.get(record.proformaPart)
-                    : undefined;
+                  const partLabel = getNoteSectionLabel(record.proformaPart);
                   const typeLabel =
                     record.kind === "proforma"
-                      ? partInfo?.shortLabel ?? "General"
+                      ? partLabel ?? "Note"
                       : getFriendlyFileType(record.mimeType);
 
                   return (
@@ -327,9 +317,7 @@ export function SearchExplorer() {
                                   record.kind === "proforma" ? "navy" : "blue"
                                 }
                               >
-                                {record.kind === "proforma"
-                                  ? `Note · ${typeLabel}`
-                                  : typeLabel}
+                                {typeLabel}
                               </Badge>
                               {parentFolder?.acronym && (
                                 <Badge variant="neutral">
