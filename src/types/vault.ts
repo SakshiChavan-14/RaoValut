@@ -71,26 +71,40 @@ export const PROFORMA_PARTS: ReadonlyArray<{
 }> = [
   {
     id: "part-1-background",
-    label: "Part-1: Background",
-    shortLabel: "Part-1",
-    description: "Origin, mandate, jurisdiction, and historical context.",
+    label: "DSR (Daily Situation Report)",
+    shortLabel: "DSR (Daily Situation Report)",
+    description: "Daily Situation Report summary and operational updates.",
   },
   {
     id: "part-2-office-bearers",
-    label: "Part-2: Office-Bearers",
-    shortLabel: "Part-2",
-    description: "Key functionaries, designations, tenures, and contacts.",
+    label: "Advance Msg",
+    shortLabel: "Advance Msg",
+    description: "Advance message, alert, and scheduling brief.",
   },
   {
     id: "part-3-leader-dossiers",
-    label: "Part-3: Leader Dossiers",
-    shortLabel: "Part-3",
-    description: "Structured profiles, affiliations, and activity briefs.",
-  },
-  {
-    id: "part-4-running-notes",
-    label: "Part-4: Running Notes",
-    shortLabel: "Part-4",
-    description: "Chronological updates, field inputs, and follow-up actions.",
+    label: "Special Report",
+    shortLabel: "Special Report",
+    description: "Special report and focused dossier.",
   },
 ] as const;
+
+const LEGACY_NOTE_SECTION_LABELS: Record<string, string> = {
+  "part-1-background": "DSR (Daily Situation Report)",
+  "part-2-office-bearers": "Advance Msg",
+  "part-3-leader-dossiers": "Special Report",
+  "part-4-running-notes": "Running Notes",
+};
+
+/**
+ * Resolves any stored Note Section identifier (including legacy Part-4 values)
+ * into its human-readable label.
+ */
+export function getNoteSectionLabel(
+  part: ProformaPart | string | null | undefined
+): string | null {
+  if (!part) return null;
+  const match = PROFORMA_PARTS.find((p) => p.id === part);
+  if (match) return match.label;
+  return LEGACY_NOTE_SECTION_LABELS[part] ?? part;
+}

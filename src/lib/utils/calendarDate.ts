@@ -63,6 +63,21 @@ export function formatDateKeyWithWeekday(dateKey: string): string {
   }).format(date);
 }
 
+export function formatDateKeyFullWeekday(dateKey: string): string {
+  if (!isValidDateKey(dateKey)) return dateKey;
+  const [y, m, d] = dateKey.split("-").map(Number);
+  const date = new Date(y, m - 1, d);
+  const weekday = new Intl.DateTimeFormat("en-US", {
+    weekday: "long",
+  }).format(date);
+  const datePart = new Intl.DateTimeFormat("en-GB", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+  }).format(date);
+  return `${weekday}, ${datePart}`;
+}
+
 export function formatDateTimeStamp(isoString: string): string {
   const d = new Date(isoString);
   if (Number.isNaN(d.getTime())) return isoString;
@@ -77,6 +92,25 @@ export function formatDateTimeStamp(isoString: string): string {
     hour12: true,
   }).format(d);
   return `${datePart}, ${timePart}`;
+}
+
+export function formatDateTimeWithWeekday(isoString: string): string {
+  const d = new Date(isoString);
+  if (Number.isNaN(d.getTime())) return isoString;
+  const weekday = new Intl.DateTimeFormat("en-US", {
+    weekday: "long",
+  }).format(d);
+  const datePart = new Intl.DateTimeFormat("en-GB", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+  }).format(d);
+  const timePart = new Intl.DateTimeFormat("en-US", {
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: true,
+  }).format(d);
+  return `${weekday}, ${datePart} · ${timePart}`;
 }
 
 /**
