@@ -67,7 +67,7 @@ import {
 } from "@/lib/utils/profile";
 import type { TemplateLoadResult } from "@/lib/templates/loader";
 import {
-  PROFORMA_PARTS,
+  getNoteSectionLabel,
   STANDING_ORDER_SECTIONS,
   type VaultFolder,
   type VaultRecord,
@@ -1039,8 +1039,8 @@ export function VaultBrowser({
             <div className="flex flex-wrap items-center justify-between gap-2">
               {decryptedPayload.part ? (
                 <Badge variant="blue">
-                  {PROFORMA_PARTS.find((p) => p.id === decryptedPayload.part)
-                    ?.label ?? decryptedPayload.part}
+                  {getNoteSectionLabel(decryptedPayload.part) ??
+                    decryptedPayload.part}
                 </Badge>
               ) : (
                 <span />

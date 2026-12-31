@@ -11,17 +11,10 @@ import {
   ensureProformaHtml,
   extractFormattedPlainText,
 } from "@/lib/utils/sanitizeRichHtml";
-import type { VaultRecord } from "@/types/vault";
+import { getNoteSectionLabel, type VaultRecord } from "@/types/vault";
 
 const DOCX_MIME =
   "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
-
-const PROFORMA_PART_LABELS: Record<string, string> = {
-  "Part-1": "Part 1",
-  "Part-2": "Part 2",
-  "Part-3": "Part 3",
-  "Part-4": "Part 4",
-};
 
 const MIME_TO_EXTENSION: Record<string, string> = {
   "application/pdf": ".pdf",
@@ -46,10 +39,7 @@ export function getShortRecordTypeLabel(
   record: Pick<VaultRecord, "kind" | "mimeType" | "title" | "proformaPart">
 ): string {
   if (record.kind === "proforma") {
-    if (record.proformaPart) {
-      return `Note · ${PROFORMA_PART_LABELS[record.proformaPart] ?? record.proformaPart}`;
-    }
-    return "General Note";
+    return getNoteSectionLabel(record.proformaPart) ?? "Note";
   }
 
   const mime = record.mimeType.toLowerCase();
