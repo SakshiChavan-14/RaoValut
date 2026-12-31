@@ -422,25 +422,10 @@ export function CalendarTimeline({
 
   return (
     <AppShell
-      title="Activity Calendar"
-      subtitle="Schedule & organize encrypted notes and documents by date"
+      title="Calendar"
+      subtitle="Notes & files by date"
       targetDateKey={selectedDateKey}
       actionRequest={shellActionRequest}
-      headerAction={
-        vaultStatus === "unlocked" ? (
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            onClick={() => setReportSheetOpen(true)}
-            aria-label="Generate Date-Range Notes Report"
-          >
-            <FileSpreadsheet className="h-4 w-4 text-[var(--accent-primary)]" />
-            <span className="hidden sm:inline">Generate Report</span>
-            <span className="sm:hidden">Report</span>
-          </Button>
-        ) : undefined
-      }
     >
       <div className="space-y-5">
         {vaultStatus === "loading" || dataLoading ? (
@@ -485,11 +470,11 @@ export function CalendarTimeline({
             <Card surface="elevated">
               <CardContent className="p-4 sm:p-5 space-y-3.5">
                 <div className="flex items-center justify-between gap-2">
-                  <div className="flex items-center gap-2">
-                    <span className="flex h-9 w-9 items-center justify-center rounded-[var(--radius-sm)] bg-[var(--accent-tint)] text-[var(--accent-primary)]">
+                  <div className="flex items-center gap-2 min-w-0">
+                    <span className="flex h-9 w-9 items-center justify-center rounded-[var(--radius-sm)] bg-[var(--accent-tint)] text-[var(--accent-primary)] shrink-0">
                       <CalendarIcon className="h-4 w-4" />
                     </span>
-                    <h2 className="text-base font-bold text-[var(--text-primary)]">
+                    <h2 className="whitespace-nowrap text-base sm:text-lg font-semibold text-[var(--text-primary)]">
                       {monthTitle}
                     </h2>
                   </div>
@@ -650,29 +635,41 @@ export function CalendarTimeline({
                 )}
               </div>
 
-              {visibleRecords.length > 0 && (
-                <div className="flex items-center gap-2">
-                  {selectMode && (
+              <div className="flex flex-wrap items-center gap-2">
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setReportSheetOpen(true)}
+                  aria-label="Generate Date-Range Notes Report"
+                >
+                  <FileSpreadsheet className="h-3.5 w-3.5 text-[var(--accent-primary)]" />
+                  Generate Report
+                </Button>
+                {visibleRecords.length > 0 && (
+                  <>
+                    {selectMode && (
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        onClick={handleSelectAll}
+                      >
+                        {allVisibleSelected ? "Clear All" : "Select All"}
+                      </Button>
+                    )}
                     <Button
                       type="button"
-                      variant="outline"
+                      variant={selectMode ? "secondary" : "outline"}
                       size="sm"
-                      onClick={handleSelectAll}
+                      onClick={toggleSelectMode}
                     >
-                      {allVisibleSelected ? "Clear All" : "Select All"}
+                      <CheckSquare className="h-3.5 w-3.5" />
+                      {selectMode ? "Done" : "Select"}
                     </Button>
-                  )}
-                  <Button
-                    type="button"
-                    variant={selectMode ? "secondary" : "outline"}
-                    size="sm"
-                    onClick={toggleSelectMode}
-                  >
-                    <CheckSquare className="h-3.5 w-3.5" />
-                    {selectMode ? "Done" : "Select"}
-                  </Button>
-                </div>
-              )}
+                  </>
+                )}
+              </div>
             </div>
 
             {/* Chronological Date & Time List */}

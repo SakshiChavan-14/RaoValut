@@ -150,12 +150,13 @@ export function SearchExplorer() {
 
   return (
     <AppShell
-      title="Search Directory"
-      subtitle="Instant client-side lookup across decrypted folders & records"
+      title="Search"
+      subtitle="Instant lookup across folders, notes & files"
     >
       <div className="space-y-4">
         <Input
-          placeholder='Search acronym, folder, record title, "Part-1", or "PDF"...'
+          placeholder="Search folders, notes, or files..."
+          containerClassName="bg-white border-slate-300 shadow-xs"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           leadingIcon={<SearchIcon className="h-4 w-4" />}
@@ -171,7 +172,7 @@ export function SearchExplorer() {
               </button>
             ) : undefined
           }
-          aria-label="Search Standing Order 11 folders and records"
+          aria-label="Search folders, notes, and files"
         />
 
         {/* Scope Filter Tabs */}
@@ -247,7 +248,7 @@ export function SearchExplorer() {
           <EmptyState
             icon={<SearchIcon className="h-5 w-5" />}
             title="Directory not initialized yet"
-            description="Open the Vault tab and run One-Click Directory Initialization to seed all Standing Order 11 folders."
+            description="Open the Vault tab and initialize your directory folders to begin searching."
             action={
               <Link
                 href="/vault"
