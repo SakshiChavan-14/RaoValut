@@ -128,7 +128,7 @@ export function BottomSheet({
           "relative z-10 w-full max-h-[90dvh] overflow-y-auto bg-[var(--bg-canvas)] focus:outline-none",
           "rounded-t-[var(--radius-sheet)] sm:rounded-[var(--radius-lg)] sm:max-w-lg sm:mx-4",
           "border-t sm:border border-[var(--border-subtle)] shadow-[var(--shadow-sheet)] sm:shadow-[var(--shadow-modal)]",
-          "bottom-0 pb-[calc(0.75rem+env(safe-area-inset-bottom,0px))] sm:pb-0 animate-sheet-up",
+          "pb-safe animate-sheet-up",
           className
         )}
       >
