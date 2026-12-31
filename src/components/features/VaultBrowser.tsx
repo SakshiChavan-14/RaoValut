@@ -819,24 +819,24 @@ export function VaultBrowser({
                                 <Folder className="h-5 w-5" />
                               </span>
                               <div className="min-w-0 flex-1">
-                                <div className="flex items-center gap-2">
-                                  <p className="text-sm font-semibold text-[var(--text-primary)] truncate">
-                                    {folder.name}
-                                  </p>
+                                <p className="text-sm font-semibold text-[var(--text-primary)] truncate">
+                                  {folder.name}
+                                </p>
+                                <div className="mt-1 flex flex-wrap items-center gap-1.5">
                                   {folder.acronym && (
                                     <Badge variant="blue">{folder.acronym}</Badge>
                                   )}
                                   {folder.isCustom && (
                                     <Badge variant="navy">Custom</Badge>
                                   )}
+                                  <span className="text-xs text-[var(--text-muted)] tabular-nums">
+                                    {folder.parentId === null && folder.isCustom
+                                      ? "Top-Level Folder"
+                                      : `Section ${folder.section}`}{" "}
+                                    · {folder.childCount} subfolders ·{" "}
+                                    {folder.itemCount} items
+                                  </span>
                                 </div>
-                                <p className="mt-0.5 text-xs text-[var(--text-muted)] tabular-nums">
-                                  {folder.parentId === null && folder.isCustom
-                                    ? "Top-Level Folder"
-                                    : `Section ${folder.section}`}{" "}
-                                  · {folder.childCount} subfolders ·{" "}
-                                  {folder.itemCount} items
-                                </p>
                               </div>
                               <ChevronRight className="h-4 w-4 text-[var(--text-muted)] shrink-0" />
                             </CardContent>

@@ -5,21 +5,21 @@ import { BrandMark } from "@/components/layout/BrandMark";
 const AUTH_HIGHLIGHTS = [
   {
     icon: LockKeyhole,
-    title: "AES-256-GCM Client-Side Encryption",
+    title: "End-to-End Encrypted",
     description:
-      "Every file, title, and dossier is encrypted inside your browser before touching cloud storage.",
+      "Every file, title, and note is encrypted on your device before it ever syncs.",
   },
   {
     icon: Fingerprint,
-    title: "Hardware Biometric Passkeys",
+    title: "Biometric Quick Unlock",
     description:
-      "Optional WebAuthn PRF device quick-unlock paired with your private Master Passphrase.",
+      "Optional fingerprint or Face ID unlock paired with your private Master Passphrase.",
   },
   {
     icon: KeyRound,
-    title: "24-Character Offline Recovery Key",
+    title: "Offline Recovery Key",
     description:
-      "Rotate passphrases anytime locally without ever exposing plaintext keys to any server.",
+      "Restore access or reset your passphrase anytime using your 24-character backup key.",
   },
 ] as const;
 
@@ -64,11 +64,11 @@ export default function AuthLayout({
 
             <div className="space-y-3">
               <h2 className="text-2xl font-bold tracking-tight leading-snug text-white">
-                Zero-knowledge privacy, engineered for clarity.
+                Private by design, built for clarity.
               </h2>
               <p className="text-sm text-[#C7D6EE] leading-relaxed">
-                Separate your Supabase account session from your client-side
-                encryption keys for defense-in-depth protection.
+                Your account sign-in stays separate from your personal Master
+                Passphrase for an extra layer of protection.
               </p>
             </div>
 
@@ -98,9 +98,9 @@ export default function AuthLayout({
           <div className="relative pt-8 mt-8 border-t border-white/10 flex items-center justify-between gap-2 text-xs text-[#A8BEE0]">
             <span className="inline-flex items-center gap-2 font-medium">
               <span className="h-2 w-2 rounded-full bg-[#34D399] animate-pulse" />
-              Encrypted Session Ready
+              Private Session Ready
             </span>
-            <span className="font-semibold text-white/80">TLS + RLS</span>
+            <span className="font-semibold text-white/80">End-to-End Encrypted</span>
           </div>
         </aside>
 
@@ -123,7 +123,7 @@ export default function AuthLayout({
           <div className="max-w-md mx-auto w-full my-auto py-2">{children}</div>
 
           <p className="pt-6 text-center lg:text-left text-[11px] text-[var(--text-muted)]">
-            Client-side Web Crypto encryption · Zero server plaintext
+            Encrypted on your device before sync · Private by design
           </p>
         </div>
       </div>
