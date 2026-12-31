@@ -25,7 +25,11 @@ import {
 import { consumeReportDraftHandoff } from "@/lib/utils/editorHandoff";
 import { extractPlainTextFromHtml } from "@/lib/utils/sanitizeRichHtml";
 import { proformaSchema } from "@/lib/validation/vault";
-import { PROFORMA_PARTS, type ProformaPart } from "@/types/vault";
+import {
+  getNoteSectionLabel,
+  PROFORMA_PARTS,
+  type ProformaPart,
+} from "@/types/vault";
 
 interface NewNoteWorkspaceProps {
   initialFolderId?: string | null;
@@ -55,7 +59,9 @@ export function NewNoteWorkspace({
   );
   const [pickerExpanded, setPickerExpanded] = React.useState(!initialFolderId);
   const [title, setTitle] = React.useState("");
-  const [part, setPart] = React.useState<ProformaPart | null>(null);
+  const [part, setPart] = React.useState<ProformaPart | null>(
+    "part-1-background"
+  );
   const [content, setContent] = React.useState("");
   const [editorSeq, setEditorSeq] = React.useState(0);
   const [isReportDraft, setIsReportDraft] = React.useState(false);
@@ -324,21 +330,9 @@ export function NewNoteWorkspace({
 
               <div className="space-y-1.5">
                 <label className="block text-sm font-medium text-[var(--text-primary)]">
-                  Note Section (Optional)
+                  Note Section
                 </label>
                 <div className="flex flex-wrap gap-2">
-                  <button
-                    type="button"
-                    disabled={saving}
-                    onClick={() => setPart(null)}
-                    className={`min-h-10 px-3 rounded-[var(--radius-md)] border text-xs font-semibold transition-colors cursor-pointer ${
-                      part === null
-                        ? "bg-[var(--accent-primary)] text-white border-[var(--accent-primary)]"
-                        : "bg-[var(--bg-surface)] text-[var(--text-primary)] border-[var(--border-subtle)] hover:bg-[var(--bg-surface-hover)]"
-                    }`}
-                  >
-                    General Note
-                  </button>
                   {PROFORMA_PARTS.map((p) => {
                     const active = part === p.id;
                     return (
@@ -347,7 +341,7 @@ export function NewNoteWorkspace({
                         type="button"
                         disabled={saving}
                         onClick={() => setPart(active ? null : p.id)}
-                        className={`min-h-10 px-3 rounded-[var(--radius-md)] border text-xs font-semibold transition-colors cursor-pointer ${
+                        className={`min-h-10 px-3.5 rounded-[var(--radius-md)] border text-xs font-semibold transition-colors cursor-pointer ${
                           active
                             ? "bg-[var(--accent-primary)] text-white border-[var(--accent-primary)]"
                             : "bg-[var(--bg-surface)] text-[var(--text-primary)] border-[var(--border-subtle)] hover:bg-[var(--bg-surface-hover)]"
@@ -383,8 +377,8 @@ export function NewNoteWorkspace({
                     {selectedFolder
                       ? `Section ${selectedFolder.section} · ${selectedFolder.name}`
                       : "Select a destination folder above"}
-                    {part
-                      ? ` · ${PROFORMA_PARTS.find((p) => p.id === part)?.label ?? part}`
+                    {getNoteSectionLabel(part)
+                      ? ` · ${getNoteSectionLabel(part)}`
                       : ""}
                     {scheduledDateKey
                       ? ` · Scheduled for ${formatDateKeyWithWeekday(scheduledDateKey)}`

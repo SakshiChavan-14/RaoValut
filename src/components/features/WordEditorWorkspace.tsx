@@ -45,6 +45,7 @@ import {
   extractPlainTextFromHtml,
 } from "@/lib/utils/sanitizeRichHtml";
 import {
+  getNoteSectionLabel,
   PROFORMA_PARTS,
   type ProformaPart,
   type VaultRecordKind,
@@ -608,7 +609,7 @@ export function WordEditorWorkspace({ recordId }: WordEditorWorkspaceProps) {
               {docMeta.kind === "proforma" && (
                 <div className="flex flex-wrap items-center gap-1.5">
                   <span className="text-xs font-medium text-[var(--text-muted)] mr-1">
-                    Note Section (Optional):
+                    Note Section:
                   </span>
                   {PROFORMA_PARTS.map((p) => {
                     const active = part === p.id;
@@ -627,7 +628,7 @@ export function WordEditorWorkspace({ recordId }: WordEditorWorkspaceProps) {
                             : "bg-[var(--bg-canvas)] text-[var(--text-secondary)] border border-[var(--border-subtle)] hover:bg-[var(--bg-surface-hover)]"
                         }`}
                       >
-                        {p.shortLabel}
+                        {p.label}
                       </button>
                     );
                   })}
@@ -656,8 +657,8 @@ export function WordEditorWorkspace({ recordId }: WordEditorWorkspaceProps) {
                     {parentFolder
                       ? `Section ${parentFolder.section} · ${parentFolder.name}`
                       : "RAO VAULT Encrypted Document"}
-                    {docMeta.kind === "proforma" && part
-                      ? ` · ${PROFORMA_PARTS.find((p) => p.id === part)?.label ?? part}`
+                    {docMeta.kind === "proforma" && getNoteSectionLabel(part)
+                      ? ` · ${getNoteSectionLabel(part)}`
                       : ""}
                   </p>
                 </div>
