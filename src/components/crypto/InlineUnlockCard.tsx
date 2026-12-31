@@ -13,7 +13,6 @@ import {
 } from "lucide-react";
 import { useVaultSession } from "@/components/crypto/VaultSessionProvider";
 import {
-  Badge,
   Button,
   Card,
   CardContent,
@@ -40,7 +39,6 @@ export function InlineUnlockCard({
 }: InlineUnlockCardProps) {
   const { pushToast } = useToast();
   const {
-    rawFolderCount,
     passkeySupported,
     hasPasskeyEnrolled,
     unlockWithPassphrase,
@@ -53,9 +51,7 @@ export function InlineUnlockCard({
   const [busy, setBusy] = React.useState(false);
 
   const defaultDescription =
-    rawFolderCount > 0
-      ? `Enter your Master Passphrase or Biometric Passkey to decrypt ${rawFolderCount} stored folders in memory.`
-      : "Enter your Master Passphrase or Biometric Passkey to decrypt your vault in memory.";
+    "Enter your Master Passphrase or use Biometric Unlock to access your encrypted vault.";
 
   const handlePassphraseUnlock = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -97,7 +93,7 @@ export function InlineUnlockCard({
 
   return (
     <Card surface="elevated">
-      <CardHeader className="flex flex-row items-start justify-between gap-3">
+      <CardHeader>
         <div className="flex items-start gap-3 min-w-0">
           <span className="flex h-10 w-10 items-center justify-center rounded-[var(--radius-md)] bg-[var(--accent-primary)] text-white shrink-0">
             <Lock className="h-5 w-5" />
@@ -109,9 +105,6 @@ export function InlineUnlockCard({
             </CardDescription>
           </div>
         </div>
-        <Badge variant="blue" className="shrink-0">
-          Locked
-        </Badge>
       </CardHeader>
 
       <CardContent className="space-y-4">

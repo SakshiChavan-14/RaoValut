@@ -598,34 +598,36 @@ export function VaultBrowser({
             </CardContent>
           </Card>
         ) : vaultStatus !== "unlocked" ? (
-          <div className="space-y-4">
-            {vaultStatus === "locked" ? (
-              <InlineUnlockCard />
-            ) : (
-              <Card surface="tint">
-                <CardContent className="p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                  <div className="flex items-start gap-3">
-                    <span className="flex h-10 w-10 items-center justify-center rounded-[var(--radius-md)] bg-[var(--accent-primary)] text-white shrink-0">
-                      <Lock className="h-5 w-5" />
-                    </span>
-                    <div>
-                      <p className="text-sm font-bold text-[var(--accent-primary)]">
-                        Set up your Master Passphrase
-                      </p>
-                      <p className="text-xs text-[var(--text-secondary)] mt-0.5">
-                        Create your PBKDF2 + AES-GCM Master Passphrase &amp; Recovery Key to begin.
-                      </p>
+          <div className="min-h-[calc(100dvh-11rem)] md:min-h-[calc(100dvh-7rem)] flex flex-col items-center justify-center">
+            <div className="w-full max-w-lg">
+              {vaultStatus === "locked" ? (
+                <InlineUnlockCard />
+              ) : (
+                <Card surface="tint">
+                  <CardContent className="p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div className="flex items-start gap-3">
+                      <span className="flex h-10 w-10 items-center justify-center rounded-[var(--radius-md)] bg-[var(--accent-primary)] text-white shrink-0">
+                        <Lock className="h-5 w-5" />
+                      </span>
+                      <div>
+                        <p className="text-sm font-bold text-[var(--accent-primary)]">
+                          Set up your Master Passphrase
+                        </p>
+                        <p className="text-xs text-[var(--text-secondary)] mt-0.5">
+                          Create your Master Passphrase &amp; Recovery Key to begin protecting your records.
+                        </p>
+                      </div>
                     </div>
-                  </div>
-                  <Link
-                    href="/security"
-                    className="inline-flex items-center justify-center min-h-11 px-5 rounded-[var(--radius-md)] bg-[var(--accent-primary)] text-white text-sm font-semibold shrink-0"
-                  >
-                    Setup Vault
-                  </Link>
-                </CardContent>
-              </Card>
-            )}
+                    <Link
+                      href="/security"
+                      className="inline-flex items-center justify-center min-h-11 px-5 rounded-[var(--radius-md)] bg-[var(--accent-primary)] text-white text-sm font-semibold shrink-0"
+                    >
+                      Setup Vault
+                    </Link>
+                  </CardContent>
+                </Card>
+              )}
+            </div>
           </div>
         ) : (
           /* Unlocked Vault Workspace */
