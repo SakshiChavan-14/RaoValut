@@ -61,6 +61,7 @@ export function AppShell({
   const { vaultStatus } = useVaultSession();
   const isVaultUnlocked = vaultStatus === "unlocked";
   const showFloatingAction =
+    isVaultUnlocked &&
     (pathname === "/vault" ||
       (Boolean(pathname?.startsWith("/vault/")) &&
         !pathname?.startsWith("/vault/editor") &&
