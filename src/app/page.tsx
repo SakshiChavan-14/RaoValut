@@ -55,7 +55,7 @@ export default function HomePage() {
           <div className="lg:col-span-7 space-y-4 sm:space-y-5">
             <Badge variant="blue">
               <Lock className="h-3 w-3" />
-              End-to-End Encrypted · Android-First PWA
+              End-to-End Encrypted · Private Vault App
             </Badge>
 
             <h1 className="text-[29px] sm:text-4xl lg:text-[42px] font-bold tracking-tight text-[var(--accent-primary)] leading-[1.15]">
@@ -63,11 +63,26 @@ export default function HomePage() {
             </h1>
 
             <p className="text-[15px] sm:text-lg text-[var(--text-secondary)] leading-relaxed max-w-xl">
-              RAO VAULT organizes sensitive documents, PDFs, Word files, and
-              encrypted notes under a structured hierarchical
-              directory—encrypted locally in your browser before anything leaves
-              your device.
+              RAO VAULT keeps your sensitive documents, PDFs, Word files, and
+              encrypted notes inside a structured private directory—encrypted on
+              your device before it ever syncs.
             </p>
+
+            {/* 3-Pillar Trust Highlights */}
+            <div className="flex flex-wrap items-center gap-2 pt-0.5">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-white border border-slate-200 px-3 py-1.5 text-xs font-semibold text-[var(--text-primary)] shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
+                <LockKeyhole className="h-3.5 w-3.5 text-[var(--accent-primary)]" />
+                End-to-End Encrypted
+              </span>
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-white border border-slate-200 px-3 py-1.5 text-xs font-semibold text-[var(--text-primary)] shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
+                <WifiOff className="h-3.5 w-3.5 text-[var(--status-success)]" />
+                Offline-Ready PWA
+              </span>
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-white border border-slate-200 px-3 py-1.5 text-xs font-semibold text-[var(--text-primary)] shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
+                <ShieldCheck className="h-3.5 w-3.5 text-[var(--accent-secondary)]" />
+                Private by Design
+              </span>
+            </div>
 
             <div className="flex flex-col sm:flex-row gap-3 pt-1">
               <Link
@@ -99,37 +114,37 @@ export default function HomePage() {
           <CapabilityCard
             icon={<FolderTree className="h-5 w-5" />}
             title="Structured Directory"
-            description="One-click directory initialization from validated hierarchical templates across secure categories, plus custom workspace folders."
+            description="Organize every file inside a clean multi-level directory with custom folders tailored to your workflow."
           />
           <CapabilityCard
             icon={<Search className="h-5 w-5" />}
-            title="Instant Acronym Lookup"
-            description="Jump straight to any folder or encrypted record by acronym, title, or file type directly from the mobile search tab."
+            title="Instant Lookup"
+            description="Jump straight to any folder, note, or uploaded document by name, acronym, or file type from search."
           />
           <CapabilityCard
             icon={<LockKeyhole className="h-5 w-5" />}
-            title="Client-Side AES-GCM"
-            description="File blobs, folder titles, and encrypted notes are encrypted with Web Crypto PBKDF2 + AES-GCM and backed by a recovery key."
+            title="Encrypted on Your Device"
+            description="Your files, folder names, and notes are sealed locally with your Master Passphrase and backed by an offline recovery key."
           />
           <CapabilityCard
             icon={<Smartphone className="h-5 w-5" />}
-            title="Android & Desktop PWA"
-            description="Standalone launch experience, thumb-zone bottom navigation, full-page Word editor, and safe offline fallback."
+            title="Installable Mobile & Desktop App"
+            description="Fast full-screen launch, thumb-friendly navigation, built-in Word editor, and reliable offline access."
           />
         </section>
 
-        {/* Real-Time Encryption & Sync Engine */}
+        {/* How Your Privacy Works */}
         <section
-          aria-label="Real-Time Encryption and Sync Engine"
+          aria-label="Privacy protection pipeline"
           className="space-y-4"
         >
           <div className="flex flex-wrap items-center justify-between gap-2.5">
             <h2 className="text-xs font-bold uppercase tracking-wider text-[var(--text-muted)]">
-              Real-Time Encryption &amp; Sync Engine
+              On-Device Privacy Architecture
             </h2>
             <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--accent-tint)] border border-[var(--accent-tint-strong)] px-3 py-1 text-xs font-semibold text-[var(--accent-primary)]">
               <span className="h-2 w-2 rounded-full bg-[#0F766E] animate-pulse" />
-              Active · Local Zero-Knowledge Pipeline
+              Active · Encrypted Before Sync
             </span>
           </div>
 
@@ -139,62 +154,62 @@ export default function HomePage() {
               <CardContent className="p-5 sm:p-6 space-y-5">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <h3 className="text-base sm:text-sm font-bold text-[var(--text-primary)]">
-                    Client-Side Encryption Pipeline
+                    Local Protection Pipeline
                   </h3>
-                  <Badge variant="blue">Zero Server Plaintext</Badge>
+                  <Badge variant="blue">Private by Design</Badge>
                 </div>
 
                 <div className="grid grid-cols-2 sm:flex sm:items-center sm:justify-between gap-4 sm:gap-3 pt-1">
                   <PipelineNode
                     icon={<FileText className="h-5 w-5" />}
-                    title="Local Document"
+                    title="Your Document"
                     subtitle="PDF / Word"
                   />
                   <PipelineConnector />
                   <PipelineNode
                     icon={<KeyRound className="h-5 w-5" />}
-                    title="AES-GCM Cipher"
-                    subtitle="256-bit DEK"
+                    title="Sealed Locally"
+                    subtitle="Personal Key"
                     highlight
                   />
                   <PipelineConnector delayClass="[animation-delay:0.55s]" />
                   <PipelineNode
                     icon={<Lock className="h-5 w-5" />}
-                    title="Zero-Knowledge"
-                    subtitle="Encrypted Blob"
+                    title="Private Package"
+                    subtitle="Encrypted Data"
                   />
                   <PipelineConnector delayClass="[animation-delay:1.1s]" />
                   <PipelineNode
                     icon={<Database className="h-5 w-5" />}
-                    title="Private Vault"
-                    subtitle="RLS Storage"
+                    title="Protected Sync"
+                    subtitle="Cloud Backup"
                   />
                 </div>
 
                 <p className="text-[13px] sm:text-xs text-[var(--text-secondary)] leading-relaxed pt-2 border-t border-[var(--border-subtle)]">
-                  Every document, title, and folder label receives a fresh 96-bit
-                  random IV inside your browser before ciphertext leaves your
-                  device.
+                  Every document, title, and folder label is encrypted on your
+                  device before it ever syncs—your passphrase never leaves your
+                  browser.
                 </p>
               </CardContent>
             </Card>
 
-            {/* Right Card: Live Vault Telemetry */}
+            {/* Right Card: Live Vault Overview */}
             <Card surface="elevated" className="rounded-2xl">
               <CardContent className="p-5 sm:p-6 space-y-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <h3 className="text-base sm:text-sm font-bold text-[var(--text-primary)]">
-                    Live Vault Telemetry
+                    Vault Readiness &amp; Speed
                   </h3>
-                  <Badge variant="success">Web Crypto Ready</Badge>
+                  <Badge variant="success">Protection Active</Badge>
                 </div>
 
-                {/* Telemetry Top Metrics + Waveform */}
+                {/* Top Metrics + Activity Pulse */}
                 <div className="grid grid-cols-3 gap-2 sm:gap-2.5">
                   <div className="rounded-xl bg-slate-50/90 border border-[var(--border-subtle)] p-2.5 sm:p-3 flex flex-col justify-between min-w-0">
                     <span className="text-[11px] font-medium text-[var(--text-muted)] flex items-center gap-1">
                       <Cpu className="h-3.5 w-3.5 text-[var(--accent-secondary)] shrink-0" />
-                      <span className="truncate">Cipher</span>
+                      <span className="truncate">Security</span>
                     </span>
                     <div
                       className="mt-2 flex items-end gap-[3px] sm:gap-1 h-7"
@@ -216,47 +231,47 @@ export default function HomePage() {
                   <div className="rounded-xl bg-slate-50/90 border border-[var(--border-subtle)] p-2.5 sm:p-3 min-w-0">
                     <span className="text-[11px] font-medium text-[var(--text-muted)] flex items-center gap-1">
                       <Gauge className="h-3.5 w-3.5 text-[var(--accent-primary)] shrink-0" />
-                      <span className="truncate">Cipher Speed</span>
+                      <span className="truncate">Instant Open</span>
                     </span>
                     <p className="mt-1.5 text-base font-bold text-[var(--accent-primary)] tabular-nums">
                       0.04s
                     </p>
                     <p className="text-[10px] text-[var(--text-muted)] truncate">
-                      In-memory DEK
+                      On-device unlock
                     </p>
                   </div>
 
                   <div className="rounded-xl bg-slate-50/90 border border-[var(--border-subtle)] p-2.5 sm:p-3 min-w-0">
                     <span className="text-[11px] font-medium text-[var(--text-muted)] flex items-center gap-1">
                       <WifiOff className="h-3.5 w-3.5 text-[var(--status-success)] shrink-0" />
-                      <span className="truncate">Offline Shell</span>
+                      <span className="truncate">Offline Ready</span>
                     </span>
                     <p className="mt-1.5 text-base font-bold text-[var(--status-success)] tabular-nums">
                       100%
                     </p>
                     <p className="text-[10px] text-[var(--text-muted)] truncate">
-                      Offline capable
+                      Works anywhere
                     </p>
                   </div>
                 </div>
 
-                {/* Encrypted Record Status Badges */}
+                {/* Sample Protected Records */}
                 <div className="space-y-2">
                   <TelemetryRow
                     filename="dossier_04.pdf"
-                    status="Encrypting locally..."
-                    badge="AES-GCM"
+                    status="Encrypting on device..."
+                    badge="Encrypted"
                     tone="blue"
                   />
                   <TelemetryRow
-                    filename="dossier_notes.docx"
-                    status="Verified · Fresh IV"
+                    filename="meeting_notes.docx"
+                    status="Protected · Synced safely"
                     badge="Secured"
                     tone="success"
                   />
                   <TelemetryRow
-                    filename="passkey_wrap.key"
-                    status="WebAuthn PRF Ready"
+                    filename="biometric_unlock.key"
+                    status="Fingerprint & Passkey Ready"
                     badge="Protected"
                     tone="navy"
                   />
@@ -269,8 +284,8 @@ export default function HomePage() {
 
       <footer className="border-t border-[var(--border-subtle)] bg-white/90 pb-safe">
         <div className="mx-auto max-w-5xl px-5 sm:px-6 py-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 text-xs text-[var(--text-muted)]">
-          <span>RAO VAULT · Modern Private Architecture</span>
-          <span>Zero-knowledge client encryption · Next.js &amp; Supabase</span>
+          <span>RAO VAULT · Secure Record Vault</span>
+          <span>Encrypted on your device · Private by design</span>
         </div>
       </footer>
     </div>

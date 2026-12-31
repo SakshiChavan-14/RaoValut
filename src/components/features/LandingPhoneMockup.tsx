@@ -30,19 +30,19 @@ const PREVIEW_CATEGORIES = [
 const PREVIEW_FILES = [
   {
     name: "dossier_04.pdf",
-    status: "Encrypting locally...",
+    status: "Encrypting on device...",
     encrypting: true,
     kind: "doc",
   },
   {
-    name: "dossier_notes.docx",
-    status: "Secured · AES-256-GCM",
+    name: "meeting_notes.docx",
+    status: "Secured · Synced safely",
     encrypting: false,
     kind: "doc",
   },
   {
-    name: "recovery_key.enc",
-    status: "Protected · Zero-Knowledge",
+    name: "recovery_backup.key",
+    status: "Protected · Offline Backup",
     encrypting: false,
     kind: "key",
   },
@@ -106,7 +106,7 @@ export function LandingPhoneMockup() {
             <div className="inline-flex items-center gap-1.5 rounded-full bg-white/10 border border-white/15 px-2.5 py-1 text-[10px] font-semibold text-[#D6E2F5]">
               <span className="h-1.5 w-1.5 rounded-full bg-[#34D399] animate-pulse" />
               <Lock className="h-2.5 w-2.5" />
-              AES-256-GCM Encrypted
+              End-to-End Encrypted
             </div>
           </div>
 
@@ -160,7 +160,7 @@ export function LandingPhoneMockup() {
                   Recent Encrypted Files
                 </span>
                 <span className="text-[9.5px] font-semibold text-[var(--accent-secondary)]">
-                  Local DEK
+                  Device Lock
                 </span>
               </div>
 
