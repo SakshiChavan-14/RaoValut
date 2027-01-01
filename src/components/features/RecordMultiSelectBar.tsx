@@ -9,7 +9,14 @@ import {
   Share2,
   Trash2,
 } from "lucide-react";
-import { Button } from "@/components/ui";
+import { Button, useToast } from "@/components/ui";
+import { WhatsAppForwardQueueSheet } from "@/components/features/WhatsAppForwardQueueSheet";
+import {
+  buildWhatsAppForwardQueue,
+  type DecryptRecordFn,
+  type WhatsAppQueueItem,
+} from "@/lib/utils/shareRecords";
+import type { VaultRecord } from "@/types/vault";
 
 export type MultiSelectBusyAction =
   | "whatsapp"
@@ -21,6 +28,8 @@ export type MultiSelectBusyAction =
 
 export interface RecordMultiSelectBarProps {
   selectedCount: number;
+  selectedRecords?: VaultRecord[];
+  decryptRecordContent?: DecryptRecordFn;
   canNativeShare: boolean;
   hasSelectedFiles?: boolean;
   confirmingDelete: boolean;
@@ -41,6 +50,8 @@ export interface RecordMultiSelectBarProps {
  */
 export function RecordMultiSelectBar({
   selectedCount,
+  selectedRecords,
+  decryptRecordContent,
   canNativeShare,
   hasSelectedFiles = false,
   confirmingDelete,
@@ -55,14 +66,73 @@ export function RecordMultiSelectBar({
   onConfirmDelete,
   bottomOffsetClass = "bottom-[calc(var(--bottomnav-height)+env(safe-area-inset-bottom,0px)+10px)] md:bottom-4",
 }: RecordMultiSelectBarProps) {
-  if (selectedCount === 0) return null;
+  const { pushToast } = useToast();
+  const [queueOpen, setQueueOpen] = React.useState(false);
+  const [queueItems, setQueueItems] = React.useState<WhatsAppQueueItem[]>([]);
+  const [preparingQueue, setPreparingQueue] = React.useState(false);
+
+  const selectedNotesCount = React.useMemo(
+    () =>
+      selectedRecords
+        ? selectedRecords.filter((rec) => rec.kind === "proforma").length
+        : 0,
+    [selectedRecords]
+  );
+
+  const shouldUseSequentialQueue =
+    !hasSelectedFiles &&
+    selectedNotesCount >= 2 &&
+    Boolean(selectedRecords) &&
+    Boolean(decryptRecordContent);
+
+  const handleWhatsAppClick = async () => {
+    if (
+      !shouldUseSequentialQueue ||
+      !selectedRecords ||
+      !decryptRecordContent
+    ) {
+      onWhatsAppShare();
+      return;
+    }
+
+    setPreparingQueue(true);
+    try {
+      const items = await buildWhatsAppForwardQueue(
+        selectedRecords,
+        decryptRecordContent
+      );
+      if (items.length === 0) {
+        pushToast("No notes available to forward.", "warning");
+        return;
+      }
+      setQueueItems(items);
+      setQueueOpen(true);
+    } catch (err) {
+      pushToast(
+        err instanceof Error
+          ? err.message
+          : "Unable to prepare WhatsApp forwarding queue.",
+        "warning"
+      );
+    } finally {
+      setPreparingQueue(false);
+    }
+  };
 
   return (
-    <div
-      role="region"
-      aria-label="Selected items actions"
-      className={`sticky z-40 rounded-[var(--radius-lg)] bg-[#172B4D] text-white p-3.5 shadow-[var(--shadow-modal)] border border-white/15 animate-sheet-up ${bottomOffsetClass}`}
-    >
+    <>
+      <WhatsAppForwardQueueSheet
+        open={queueOpen}
+        items={queueItems}
+        onClose={() => setQueueOpen(false)}
+      />
+
+      {selectedCount > 0 && (
+        <div
+          role="region"
+          aria-label="Selected items actions"
+          className={`sticky z-40 rounded-[var(--radius-lg)] bg-[#172B4D] text-white p-3.5 shadow-[var(--shadow-modal)] border border-white/15 animate-sheet-up ${bottomOffsetClass}`}
+        >
       {confirmingDelete ? (
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
           <p className="text-xs font-semibold text-white">
@@ -103,9 +173,9 @@ export function RecordMultiSelectBar({
               type="button"
               size="sm"
               variant="secondary"
-              isLoading={actionBusy === "whatsapp"}
-              disabled={Boolean(actionBusy)}
-              onClick={onWhatsAppShare}
+              isLoading={actionBusy === "whatsapp" || preparingQueue}
+              disabled={Boolean(actionBusy) || preparingQueue}
+              onClick={() => void handleWhatsAppClick()}
               className="bg-[#25D366] text-[#0B2B17] hover:bg-[#22C35E]"
             >
               <MessageCircle className="h-3.5 w-3.5" />
@@ -177,6 +247,8 @@ export function RecordMultiSelectBar({
           </div>
         </div>
       )}
-    </div>
+        </div>
+      )}
+    </>
   );
 }

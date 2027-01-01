@@ -864,6 +864,8 @@ export function CalendarTimeline({
             {selectMode && (
               <RecordMultiSelectBar
                 selectedCount={selectedIds.size}
+                selectedRecords={selectedRecords}
+                decryptRecordContent={decryptRecordContent}
                 canNativeShare={canNativeShare}
                 hasSelectedFiles={hasSelectedFiles}
                 confirmingDelete={confirmingDelete}
