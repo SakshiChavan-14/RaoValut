@@ -1,6 +1,7 @@
 "use client";
 
 import type { DecryptedRecordPayload } from "@/components/crypto/VaultSessionProvider";
+import { formatDateTimeWithWeekday } from "@/lib/utils/calendarDate";
 import {
   buildDocxBlobFromHtml,
   convertDocxBufferToHtml,
@@ -11,7 +12,18 @@ import {
   ensureProformaHtml,
   extractFormattedPlainText,
 } from "@/lib/utils/sanitizeRichHtml";
+import {
+  buildWhatsAppShareUrl,
+  formatSingleNoteForWhatsApp,
+  type WhatsAppNoteFormatInput,
+} from "@/lib/utils/whatsappNoteFormat";
 import { getNoteSectionLabel, type VaultRecord } from "@/types/vault";
+
+export {
+  buildWhatsAppShareUrl,
+  formatSingleNoteForWhatsApp,
+  type WhatsAppNoteFormatInput,
+};
 
 const DOCX_MIME =
   "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
@@ -163,6 +175,55 @@ export async function copySelectedRecordsText(
   }
 
   return chunks.join("\n\n---\n\n");
+}
+
+export interface WhatsAppQueueItem {
+  id: string;
+  title: string;
+  sectionLabel: string | null;
+  dateWithWeekday: string;
+  bodyText: string;
+  formattedMessage: string;
+}
+
+/**
+ * Decrypts selected notes individually into standalone WhatsApp queue items
+ * so multiple notes can be forwarded one-by-one rather than merged together.
+ */
+export async function buildWhatsAppForwardQueue(
+  selectedRecords: VaultRecord[],
+  decryptRecordContent: DecryptRecordFn
+): Promise<WhatsAppQueueItem[]> {
+  const notesOnly = selectedRecords.filter((rec) => rec.kind === "proforma");
+
+  return Promise.all(
+    notesOnly.map(async (rec) => {
+      const payload = await decryptRecordContent(rec.id);
+      const sectionLabel =
+        payload.kind === "proforma"
+          ? getNoteSectionLabel(payload.part ?? rec.proformaPart)
+          : getNoteSectionLabel(rec.proformaPart);
+      const bodyText =
+        payload.kind === "proforma"
+          ? extractCleanNoteText(payload)
+          : "";
+      const dateWithWeekday = formatDateTimeWithWeekday(rec.createdAt);
+
+      return {
+        id: rec.id,
+        title: payload.title,
+        sectionLabel,
+        dateWithWeekday,
+        bodyText,
+        formattedMessage: formatSingleNoteForWhatsApp({
+          title: payload.title,
+          sectionLabel,
+          createdAt: rec.createdAt,
+          bodyText,
+        }),
+      };
+    })
+  );
 }
 
 /**
