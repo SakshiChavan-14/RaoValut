@@ -985,6 +985,8 @@ export function VaultBrowser({
                     {selectMode && (
                       <RecordMultiSelectBar
                         selectedCount={selectedIds.size}
+                        selectedRecords={selectedFolderRecords}
+                        decryptRecordContent={decryptRecordContent}
                         canNativeShare={canNativeShare}
                         hasSelectedFiles={hasSelectedFiles}
                         confirmingDelete={multiConfirmingDelete}
