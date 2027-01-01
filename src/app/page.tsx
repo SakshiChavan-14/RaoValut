@@ -283,9 +283,20 @@ export default function HomePage() {
       </main>
 
       <footer className="border-t border-[var(--border-subtle)] bg-white/90 pb-safe">
-        <div className="mx-auto max-w-5xl px-5 sm:px-6 py-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 text-xs text-[var(--text-muted)]">
-          <span>RAO VAULT · Secure Record Vault</span>
-          <span>Encrypted on your device · Private by design</span>
+        <div className="mx-auto max-w-5xl px-5 sm:px-6 py-5 space-y-3.5">
+          <div className="flex flex-col sm:flex-row items-center justify-between gap-1.5 text-xs text-[var(--text-muted)] text-center sm:text-left">
+            <span>RAO VAULT · Secure Record Vault</span>
+            <span>Encrypted on your device · Private by design</span>
+          </div>
+          <div className="border-t border-slate-200/70 pt-3.5 text-center">
+            <p className="text-xs sm:text-[13px] font-medium text-slate-600">
+              Developed with <span aria-hidden="true">💙</span> by{" "}
+              <span className="font-semibold text-[#172B4D]">
+                Sakshi Chavan
+              </span>{" "}
+              — Enjoy my first app!
+            </p>
+          </div>
         </div>
       </footer>
     </div>

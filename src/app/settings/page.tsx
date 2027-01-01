@@ -471,6 +471,25 @@ export default function SettingsPage() {
             )}
           </CardContent>
         </Card>
+
+        {/* About RAO VAULT */}
+        <Card surface="elevated">
+          <CardContent className="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+            <div className="space-y-0.5">
+              <div className="flex items-center gap-2">
+                <p className="text-sm font-bold text-[#172B4D]">About RAO VAULT</p>
+                <Badge variant="navy">RAO VAULT · v1.0</Badge>
+              </div>
+              <p className="text-xs sm:text-[13px] font-medium text-slate-600 pt-0.5">
+                Developed with <span aria-hidden="true">💙</span> by{" "}
+                <span className="font-semibold text-[#172B4D]">
+                  Sakshi Chavan
+                </span>{" "}
+                — Enjoy my first app!
+              </p>
+            </div>
+          </CardContent>
+        </Card>
       </div>
     </AppShell>
   );
